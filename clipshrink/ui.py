@@ -2406,6 +2406,10 @@ class MainWindow(QMainWindow):
              self.docs_open, self.docs_copy)
         lay = card()
         line(lay, "🔗", text(lambda: f"<b>{tr('Project:')}</b> <a href='{config.PROJECT_URL}'>{repo}</a>"))
+        self.coffee = small_button("", N_("Open in your browser"), lambda: self._about_link(config.KOFI_URL))
+        self.live(self.coffee, N_("Buy me a coffee"))
+        line(lay, "☕", text(lambda: html.escape(tr("Like {app}? You can support it with a coffee on Ko-fi.").format(
+            app=config.APP_NAME)), hint=True), self.coffee)
         line(lay, "📁", text(lambda: f"<b>{tr('Reports:')}</b> <a href='{folder_url}'>{folder_text}</a><br>" + html.escape(tr(
             "Each batch leaves a CSV report here. They're only for your information. Once a batch is finished and you "
             "exit or click Start Over, the app forgets those files."))))

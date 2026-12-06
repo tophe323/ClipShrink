@@ -21,7 +21,9 @@ VMAF is the score used to compare a conversion with its original, from 0 to 100 
 
 ## Download
 
-Get `ClipShrink-Setup.exe` from the [GitHub Releases page](https://github.com/tophe323/ClipShrink/releases). The current version is 1.9, as listed in the changelog. See [Install](getting-started/install.md) for the steps.
+Get `ClipShrink-Setup.exe` from the [GitHub Releases page](https://github.com/tophe323/ClipShrink/releases). The current version is 1.9.1, as listed in the changelog. See [Install](getting-started/install.md) for the steps.
+
+ClipShrink is free. If it saves you space and you'd like to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/tophe323).
 
 ## Where to go next
 

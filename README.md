@@ -3,6 +3,7 @@
 [![tests](https://github.com/tophe323/ClipShrink/actions/workflows/tests.yml/badge.svg)](https://github.com/tophe323/ClipShrink/actions/workflows/tests.yml)
 [![Latest release](https://img.shields.io/github/v/release/tophe323/ClipShrink)](https://github.com/tophe323/ClipShrink/releases/latest)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/tophe323)
 
 **Shrink your videos to free up disk space, without visible quality loss, and measure every one to be sure.**
 

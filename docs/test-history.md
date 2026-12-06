@@ -1,6 +1,6 @@
 # History of check runs
 
-Every completed full run while building versions 1.1 to 1.9. A "full run" is one execution of `check.bat` (or `python check.py`), which runs the whole test suite and passes only if every test passes; a skipped test counts as a failure. Each run appends a row to `docs/check_history.md`. Your own runs are logged there, and that file stays on your PC.
+Every completed full run while building versions 1.1 to 1.9.1. A "full run" is one execution of `check.bat` (or `python check.py`), which runs the whole test suite and passes only if every test passes; a skipped test counts as a failure. Each run appends a row to `docs/check_history.md`. Your own runs are logged there, and that file stays on your PC.
 
 For how the tests are organized and how to run them, see [Testing](development/testing.md).
 
@@ -35,3 +35,8 @@ For how the tests are organized and how to run them, see [Testing](development/t
 | 2026-11-22 12:25 | 24.0 min | 399 | 393 | 6 | 0 | FAIL | 1.9: new translations put in the wrong list; fixed |
 | 2026-11-22 12:49 | 23.1 min | 399 | 399 | 0 | 0 | PASS | 1.9: ClipShrink label in every conversion, redo with new settings |
 | 2026-11-22 17:47 | 24.1 min | 399 | 399 | 0 | 0 | PASS | 1.9: release run with the version bumped |
+| 2026-12-06 15:15 | 19.4 min | 0 | -1 | 1 | 0 | FAIL | 1.9.1: Python crashed in Windows (access violation) before any results |
+| 2026-12-06 15:35 | 13.6 min | 0 | -1 | 1 | 0 | FAIL | 1.9.1: Python crashed again (access violation), this time in plain Python code |
+| 2026-12-06 15:49 | 0.0 min | 0 | -1 | 1 | 0 | FAIL | 1.9.1: Python crashed at start-up (access violation); the PC needs checking |
+| 2026-12-06 18:55 | 0.1 min | 0 | -1 | 1 | 0 | FAIL | 1.9.1: stopped by Windows during the PC restart (code 0x40010004) |
+| 2026-12-06 20:20 | 20.6 min | 403 | 403 | 0 | 0 | PASS | 1.9.1: Buy me a coffee in About, Ko-fi badge and FUNDING.yml; after a PC restart |

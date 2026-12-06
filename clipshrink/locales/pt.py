@@ -251,6 +251,8 @@ MESSAGES = {
     "Documentation:": "Documentação:",
     "Open in your browser": "Abrir no navegador",
     "Copy the link": "Copiar o link",
+    "Buy me a coffee": "Me pague um café",
+    "Like {app}? You can support it with a coffee on Ko-fi.": "Gosta do {app}? Você pode apoiá-lo com um café no Ko-fi.",
     "Project:": "Projeto:",
     "Reports:": "Relatórios:",
     "Each batch leaves a CSV report here. They're only for your information. Once a batch is finished and you exit or click Start Over, the app forgets those files.":

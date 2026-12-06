@@ -2,6 +2,11 @@
 
 Every released version of ClipShrink, newest first. The authoritative file is [CHANGELOG.md on GitHub](https://github.com/tophe323/ClipShrink/blob/main/CHANGELOG.md).
 
+## 1.9.1 - 2026-12-06
+
+### Added
+- **Buy me a coffee:** if ClipShrink saves you space and you'd like to say thanks, a small button in the About column of Settings opens the project's Ko-fi page in your browser. Nothing pops up and nothing changes while you convert.
+
 ## 1.9 - 2026-11-22
 
 ### Added

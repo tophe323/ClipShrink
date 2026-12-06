@@ -2,7 +2,7 @@
 
 Open **Settings** in the sidebar. The defaults suit most people, so you can leave this page alone. Choices are saved at once and remembered, in `settings.json`. They are locked while a batch is running.
 
-The page has two columns: your settings on the left, and **About ClipShrink** on the right. About shows the version, links to this documentation (with buttons to open it or copy the link), to the project and to your reports folder, the licence, the software ClipShrink is built with, and "What does "no quality loss" mean?".
+The page has two columns: your settings on the left, and **About ClipShrink** on the right. About shows the version, links to this documentation (with buttons to open it or copy the link), to the project and to your reports folder, a **Buy me a coffee** button that opens the project's Ko-fi page in your browser, the licence, the software ClipShrink is built with, and "What does "no quality loss" mean?".
 
 ![The Settings page, with the settings on the left and About ClipShrink on the right](../images/6-settings.png)
 
