@@ -5,7 +5,7 @@ ClipShrink works through four numbered steps in the sidebar. This guide follows 
 ## The steps
 
 1. **Find videos.** Pick a folder; ClipShrink lists the H.264 videos in it and its subfolders. Nothing is changed. See [Finding videos](finding-videos.md).
-2. **See the saving.** Short test encodes of a few of your own files show how much space you would save, before anything is converted. See [See the saving](estimates.md).
+2. **See the savings.** Short test encodes of a few of your own files show how much space you would save, before anything is converted. See [See the savings](estimates.md).
 3. **Convert.** Each video is converted, then measured against its original. You can pause, and you can reopen the app after a crash. See [Converting](converting.md).
 4. **Compare and clean up.** Play an original beside its conversion, and optionally send originals to the Recycle Bin. See [Compare and clean up](compare-and-clean-up.md).
 
@@ -18,7 +18,7 @@ Your originals are only read during conversion. Apart from the optional [GoPro L
 | Page | What it covers |
 | --- | --- |
 | [Finding videos](finding-videos.md) | Choosing a folder, what is listed, skipped or left unticked |
-| [See the saving](estimates.md) | The estimate, its range, time, and the "Meets the quality target?" column |
+| [See the savings](estimates.md) | The estimate, its range, time, and the "Meets the quality target?" column |
 | [Converting](converting.md) | Start, pause, resume, crashes, output names, graphics card or processor |
 | [Compare and clean up](compare-and-clean-up.md) | Side-by-side player and sending originals to the Recycle Bin |
 | [Reports](reports.md) | The CSV report each batch leaves behind |

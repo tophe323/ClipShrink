@@ -32,7 +32,7 @@ These appear in the **State** column while converting and in the **Result** colu
 
 Files you already converted are listed with their earlier result and are not ticked again.
 
-## See the saving
+## See the savings
 
 | Message | When it appears | What to do |
 |---|---|---|

@@ -12,6 +12,18 @@ The page has two columns: your settings on the left, and **About ClipShrink** on
 
 The reports you get after that are written in the same language. The translations haven't yet been checked by native speakers. If you spot a wrong or awkward word, please [open an issue](https://github.com/tophe323/ClipShrink/issues).
 
+## Appearance
+
+**Appearance** comes right after Language.
+
+| Choice | What it does |
+| --- | --- |
+| Same as Windows | The default. ClipShrink is dark when Windows asks apps to be dark (Settings > Personalisation > Colours > Choose your app mode), and light otherwise. If you change it in Windows, ClipShrink follows within a few seconds. |
+| Light | Always light. |
+| Dark | Always dark: dark grey pages, off-white text, and green for what's good. |
+
+The change shows at once, with no restart. **Back to the defaults** leaves it as it is.
+
 ## Encode with
 
 | Choice | What it does |

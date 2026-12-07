@@ -1,8 +1,8 @@
-# See the saving
+# See the savings
 
 Step 2 tells you roughly how much space you would save, before a single file is converted. Your files are only read, and nothing appears in your folders.
 
-![The See the saving page, showing the estimate and the table of test encodes](../images/2-see-the-saving.png)
+![The See the savings page, showing the estimate and the table of test encodes](../images/2-see-the-saving.png)
 
 ## Run the test encodes
 

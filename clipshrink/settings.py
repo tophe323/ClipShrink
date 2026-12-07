@@ -9,6 +9,7 @@ CHOICES = {
     "codec": ("h265", "av1"),
     "max_resolution": tuple(config.RESOLUTIONS),
     "language": tuple(i18n.LANGUAGES),
+    "theme": ("auto", "light", "dark"),
 }
 
 
@@ -27,6 +28,7 @@ class Settings:
     min_p1: float = 70.0
     skip_welcome: bool = False
     language: str = "en"
+    theme: str = "auto"         # "auto" follows Windows
 
     def policy(self):
         """The defaults apply until the user has unlocked the advanced values."""

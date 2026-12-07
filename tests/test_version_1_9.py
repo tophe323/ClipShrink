@@ -42,10 +42,3 @@ def test_github_shows_the_ko_fi_link():
     assert (root / ".github" / "FUNDING.yml").read_text(encoding="utf-8").strip() == "ko_fi: tophe323"
     readme = (root / "README.md").read_text(encoding="utf-8")
     assert "[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/tophe323)" in readme
-
-
-def test_version_is_1_9_1():
-    from clipshrink import config
-    root = Path(__file__).resolve().parents[1]
-    iss = (root / "installer" / "clipshrink.iss").read_text(encoding="utf-8-sig")
-    assert config.VERSION == "1.9.1" and "AppVersion=1.9.1\n" in iss

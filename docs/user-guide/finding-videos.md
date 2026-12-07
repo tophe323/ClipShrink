@@ -73,7 +73,7 @@ That note sums things up: how many videos there are to convert and how much spac
 
 Tick or untick any rows you like. Then pick one of two buttons, both disabled until at least one video is ticked:
 
-- **Next: see the saving →** runs test encodes first and tells you how much space you'd save and how long it should take. See [See the saving](estimates.md).
+- **Next: see the savings →** runs test encodes first and tells you how much space you'd save and how long it should take. See [See the savings](estimates.md).
 - **Skip the test, convert now** goes straight to [Converting](converting.md). The conversion and every check are the same; you just don't get a saving or time measured beforehand. Useful when you already trust the result, for example on a second folder of the same footage.
 
 !!! note
@@ -91,7 +91,7 @@ They're converted with the same quality target and checks as H.264, with these d
 
 ## Next steps
 
-- [See the saving](estimates.md) before you convert anything.
+- [See the savings](estimates.md) before you convert anything.
 
 ## GoPro LRV files
 

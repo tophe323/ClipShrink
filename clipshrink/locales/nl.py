@@ -3,7 +3,7 @@
 MESSAGES = {
     # --- Steps, pages and buttons
     "Find videos": "Video's zoeken",
-    "See the saving": "Besparing bekijken",
+    "See the savings": "Besparing bekijken",
     "Convert": "Converteren",
     "Compare and clean up": "Vergelijken en opruimen",
     "Settings": "Instellingen",
@@ -13,7 +13,7 @@ MESSAGES = {
     "Choose the folder with your videos": "Kies de map met je video's",
     "No folder chosen": "Geen map gekozen",
     "Find your videos": "Zoek je video's",
-    "Next: see the saving  →": "Volgende: besparing bekijken  →",
+    "Next: see the savings  →": "Volgende: besparing bekijken  →",
     "Reading your videos…": "Je video's worden gelezen…",
     "File": "Bestand",
     "Folder": "Map",
@@ -34,8 +34,8 @@ MESSAGES = {
     "Left in place:": "Blijven staan:",
     "Left as they are:": "Blijven zoals ze zijn:",
 
-    # --- See the saving
-    "See the saving before anything converts": "Bekijk de besparing voordat er iets wordt geconverteerd",
+    # --- See the savings
+    "See the savings before anything converts": "Bekijk de besparing voordat er iets wordt geconverteerd",
     "This makes short test encodes from a few of your own files and measures them. Your files are only read, and nothing appears in your folders.":
         "Dit maakt korte testcoderingen van een paar van je eigen bestanden en meet ze. Je bestanden worden alleen gelezen en er verschijnt niets in je mappen.",
     "Run the test encodes": "Testcoderingen uitvoeren",
@@ -251,6 +251,10 @@ MESSAGES = {
     "Documentation:": "Documentatie:",
     "Open in your browser": "Openen in je browser",
     "Copy the link": "Link kopiëren",
+    "Appearance": "Weergave",
+    "Same as Windows": "Zoals Windows",
+    "Light": "Licht",
+    "Dark": "Donker",
     "Buy me a coffee": "Trakteer me op een koffie",
     "Like {app}? You can support it with a coffee on Ko-fi.": "Vind je {app} handig? Je kunt het steunen met een koffie op Ko-fi.",
     "Project:": "Project:",

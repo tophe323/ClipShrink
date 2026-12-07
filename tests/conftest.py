@@ -62,6 +62,13 @@ def copy_preserving(src, dst):
 
 
 @pytest.fixture(autouse=True)
+def light_windows(monkeypatch):
+    """"Same as Windows" means the light look in tests, whatever this PC uses."""
+    from clipshrink import theme
+    monkeypatch.setattr(theme, "windows_is_dark", lambda: False)
+
+
+@pytest.fixture(autouse=True)
 def plain_csv(monkeypatch):
     """Reports follow the PC's regional format; tests read them the same way everywhere."""
     from clipshrink import reports

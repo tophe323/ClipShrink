@@ -47,10 +47,10 @@ Pick a folder. ClipShrink looks through it and every folder inside it, and lists
 
 ![Find videos page](docs/images/1-find-videos.png)
 
-### 2. See the saving
+### 2. See the savings
 Before anything converts, the app makes short test encodes from your own files and shows the expected saving and time.
 
-![See the saving page](docs/images/2-see-the-saving.png)
+![See the savings page](docs/images/2-see-the-saving.png)
 
 ### 3. Convert
 Each conversion is saved beside its original with `_(h265)` added to the name, or `_(av1)` for AV1. A shrunk one also gets its size, for example `_(1080p)_(h265)`. You can pause at any time. If your PC crashes, reopen the app and it continues, skipping finished files.

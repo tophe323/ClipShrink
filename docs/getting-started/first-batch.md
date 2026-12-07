@@ -16,11 +16,11 @@ Click **Choose folder…**. ClipShrink looks through the folder and every folder
 
 More in [Finding videos](../user-guide/finding-videos.md).
 
-## 2. See the saving
+## 2. See the savings
 
 Click **Run the test encodes**. The app converts short pieces of a few of your own files as a trial and shows the expected saving and time. Your files are only read.
 
-![The See the saving page showing the measured estimate](../images/2-see-the-saving.png)
+![The See the savings page showing the measured estimate](../images/2-see-the-saving.png)
 
 More in [Estimates](../user-guide/estimates.md).
 

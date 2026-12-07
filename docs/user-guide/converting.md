@@ -6,7 +6,7 @@ Step 3 converts your videos one at a time, measures each one against its origina
 
 ## Start, pause, resume, stop
 
-- **Start converting**, on the See the saving page, opens this page and begins the batch by itself. Coming back to this page later never restarts anything. The line near the top shows how many videos, their total size, and the expected time. While it runs, your computer will not go to sleep.
+- **Start converting**, on the See the savings page, opens this page and begins the batch by itself. Coming back to this page later never restarts anything. The line near the top shows how many videos, their total size, and the expected time. While it runs, your computer will not go to sleep.
 - **Pause** holds the work; the button becomes **Resume**. Pausing is not saved to disk, so it only lasts while the app stays open.
 - **Stop**: there is no stop button. Closing the window while converting asks "Stop converting?" The file in progress is restarted next time, and finished files are kept.
 

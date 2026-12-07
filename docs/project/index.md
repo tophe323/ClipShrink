@@ -10,7 +10,7 @@ ClipShrink is a free, open-source Windows app that shrinks H.264 videos to H.265
 | What changed in each version | [Changelog](changelog.md) |
 | Reporting a security problem | [Security](security.md) |
 | Saying thanks | [Buy me a coffee on Ko-fi](https://ko-fi.com/tophe323) |
-| Test results while building 1.1 to 1.9.1 | [History of check runs](../test-history.md) |
+| Test results while building 1.1 to 1.10 | [History of check runs](../test-history.md) |
 
 ## Report a bug
 

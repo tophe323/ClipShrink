@@ -2,6 +2,14 @@
 
 Every released version of ClipShrink, newest first. The authoritative file is [CHANGELOG.md on GitHub](https://github.com/tophe323/ClipShrink/blob/main/CHANGELOG.md).
 
+## 1.10 - 2026-12-07
+
+### Added
+- **Dark mode.** A new **Appearance** setting, right after Language: **Same as Windows** (the default), **Light** or **Dark**. Same as Windows follows the app mode you chose in Windows, and changes within a few seconds if you switch it there. The dark look uses dark grey pages, off-white text and green for what's good. Every page, table, button and status colour switches at once, with no restart. Back to the defaults leaves your choice as it is.
+
+### Changed
+- **Step 2 is now called "See the savings"**, in English. The other languages already said it right.
+
 ## 1.9.1 - 2026-12-06
 
 ### Added

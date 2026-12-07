@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QButtonGroup, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox,
                                QProgressBar, QPushButton, QSlider, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTableWidget, QTableWidgetItem,
                                QTextBrowser, QVBoxLayout, QWidget)
-from . import config, db, encode, i18n, reports, scan, settings as app_settings, tools, trash
+from . import config, db, encode, i18n, reports, scan, settings as app_settings, theme, tools, trash
 from .encode import Stopped
 from .engine import Converter, forget_everything
 from .estimate import estimate_savings
@@ -21,78 +21,95 @@ from .player import PlayerError, SideBySidePlayer
 from .scan import original_stem, scan_folder
 from .label import current_settings, describe, differs, previous_settings
 
+# Colours are named, @like_this, and filled in from theme.py for the look in use.
 STYLE = """
-QWidget { font-family: 'Segoe UI'; font-size: 10.5pt; color: #1f2933; }
-QMainWindow, #page { background: #f7f8fa; }
-#rail { background: #16202b; }
+QWidget { font-family: 'Segoe UI'; font-size: 10.5pt; color: @text; }
+QMainWindow, #page { background: @page; }
+#rail { background: @rail; }
 #stepOn  { color: white; font-weight: 600; background: #2c3a48; border-radius: 8px; border-left: 3px solid #2fa37c; padding: 10px; }
 #stepOff { color: #9fb0c0; padding: 10px; }
 #stepDone { color: #d5dee6; padding: 10px; }
 #stepCheck { color: #5fd3a5; font-weight: 700; background: transparent; border: none; padding: 0; }
 #title { font-size: 18pt; font-weight: 600; }
-#hint  { color: #52606d; }
-#big   { font-size: 22pt; font-weight: 600; color: #0b6e4f; }
-#card  { background: white; border: 1px solid #e3e7ec; border-radius: 10px; }
-#statTitle { color: #3e4c59; font-size: 10pt; background: transparent; border: none; }
+#hint  { color: @hint; }
+#big   { font-size: 22pt; font-weight: 600; color: @big; }
+#card  { background: @surface; border: 1px solid @border; border-radius: 10px; }
+#statTitle { color: @stat_title; font-size: 10pt; background: transparent; border: none; }
 #statValue { font-size: 17pt; font-weight: 600; background: transparent; border: none; }
-#statGood { font-size: 17pt; font-weight: 600; color: #0b7a55; background: transparent; border: none; }
+#statGood { font-size: 17pt; font-weight: 600; color: @good; background: transparent; border: none; }
 #barLabel { font-size: 10pt; background: transparent; border: none; }
-QPushButton { padding: 7px 14px; border: 1px solid #cdd4db; border-radius: 8px; background: white; }
-QPushButton:hover { background: #eef1f4; }
-QPushButton:disabled { color: #a0a8b0; background: #f0f1f3; }
-QPushButton#primary { background: #0b6e4f; color: white; border: none; font-weight: 600; padding: 9px 20px; }
-QPushButton#primary:hover { background: #095c42; }
-QPushButton#primary:disabled { background: #b6c9c2; color: white; }
-QPushButton#next { background: #16202b; color: white; border: none; font-weight: 600; padding: 9px 20px; }
-QPushButton#next:hover { background: #2c3a48; }
-QPushButton#next:disabled { background: #b8c0c8; color: white; }
-QPushButton#danger { background: #b42318; color: white; border: none; font-weight: 600; padding: 9px 20px; }
-QPushButton#danger:disabled { background: #e0bdb9; color: white; }
+QPushButton { padding: 7px 14px; border: 1px solid @control_border; border-radius: 8px; background: @surface; }
+QPushButton:hover { background: @hover; }
+QPushButton:disabled { color: @disabled_text; background: @disabled_bg; }
+QPushButton#primary { background: @primary; color: @on_primary; border: none; font-weight: 600; padding: 9px 20px; }
+QPushButton#primary:hover { background: @primary_hover; }
+QPushButton#primary:disabled { background: @primary_off; color: @disabled_text; }
+QPushButton#next { background: @next; color: white; border: none; font-weight: 600; padding: 9px 20px; }
+QPushButton#next:hover { background: @next_hover; }
+QPushButton#next:disabled { background: @next_off; color: @disabled_text; }
+QPushButton#danger { background: @danger; color: white; border: none; font-weight: 600; padding: 9px 20px; }
+QPushButton#danger:disabled { background: @danger_off; color: @disabled_text; }
 QPushButton#tab { border: 1px solid transparent; background: transparent; padding: 5px 12px; }
-QPushButton#tab:hover { background: #eef1f4; }
-QPushButton#tab:checked { background: white; border: 1px solid #cdd4db; font-weight: 600; }
+QPushButton#tab:hover { background: @hover; }
+QPushButton#tab:checked { background: @surface; border: 1px solid @control_border; font-weight: 600; }
 QPushButton#view { padding: 7px 10px; }
-QPushButton#view:checked { background: #dcefe7; border: 1px solid #0b6e4f; font-weight: 600; }
-QTableWidget { background: white; border: 1px solid #e3e7ec; border-radius: 10px; }
-QHeaderView::section { background: white; border: none; border-bottom: 1px solid #e3e7ec; padding: 7px 6px; font-weight: 600; }
-QTableWidget { selection-background-color: #bfe3d4; selection-color: #1f2933; }
-QTableWidget::item { border-bottom: 1px solid #f0f2f5; }
-QTableWidget::item:selected { background: #bfe3d4; color: #1f2933; }
-QTextBrowser { background: white; border: 1px solid #e3e7ec; border-radius: 8px; }
-QComboBox { background: white; padding: 5px; border: 1px solid #cdd4db; border-radius: 8px; }
+QPushButton#view:checked { background: @view_on; border: 1px solid @primary; font-weight: 600; }
+QTableWidget { background: @table; border: 1px solid @border; border-radius: 10px; }
+QHeaderView::section { background: @header; border: none; border-bottom: 1px solid @border; padding: 7px 6px; font-weight: 600; }
+QTableWidget { selection-background-color: @selected; selection-color: @selected_text; }
+QTableWidget::item { border-bottom: 1px solid @row_line; }
+QTableWidget::item:selected { background: @selected; color: @selected_text; }
+QTableWidget::item:hover { background: @row_hover; }
+QTableCornerButton::section { background: @header; border: none; }
+QTextBrowser { background: @surface; border: 1px solid @border; border-radius: 8px; }
+QComboBox { background: @surface; padding: 5px; border: 1px solid @control_border; border-radius: 8px; }
+QComboBox QAbstractItemView { background: @surface; color: @text; selection-background-color: @selected; selection-color: @selected_text; }
 QCheckBox { background: transparent; }
-QCheckBox:disabled { color: #a0a8b0; }
-QDoubleSpinBox { background: white; padding: 4px; border: 1px solid #cdd4db; border-radius: 6px; }
-QDoubleSpinBox:disabled { background: #f0f1f3; color: #a0a8b0; }
+QCheckBox:disabled { color: @disabled_text; }
+QDoubleSpinBox { background: @surface; padding: 4px; border: 1px solid @control_border; border-radius: 6px; }
+QDoubleSpinBox:disabled { background: @disabled_bg; color: @disabled_text; }
 QScrollArea { background: transparent; border: none; }
-QCheckBox::indicator { width: 16px; height: 16px; border: 2px solid #52606d; border-radius: 4px; background: white; }
-QCheckBox::indicator:checked { background: #0b6e4f; border-color: #0b6e4f; }
-QProgressBar { border: 1px solid #cdd4db; border-radius: 8px; text-align: center; background: white; height: 22px; }
-QProgressBar::chunk { background: #2fa37c; border-radius: 7px; }
-QProgressBar#barGreen { border: none; background: #dcefe7; border-radius: 5px; height: 10px; max-height: 10px; min-height: 10px; }
-QProgressBar#barGreen::chunk { background: #0f9d6f; border-radius: 5px; }
-QProgressBar#barBlue { border: none; background: #e1ebfa; border-radius: 5px; height: 10px; max-height: 10px; min-height: 10px; }
-QProgressBar#barBlue::chunk { background: #4a90e2; border-radius: 5px; }
+QCheckBox::indicator { width: 16px; height: 16px; border: 2px solid @box_border; border-radius: 4px; background: @box_bg; }
+QCheckBox::indicator:checked { background: @box_on; border-color: @box_on; }
+QProgressBar { border: 1px solid @control_border; border-radius: 8px; text-align: center; background: @surface; height: 22px; }
+QProgressBar::chunk { background: @bar; border-radius: 7px; }
+QProgressBar#barGreen { border: none; background: @green_track; border-radius: 5px; height: 10px; max-height: 10px; min-height: 10px; }
+QProgressBar#barGreen::chunk { background: @green_bar; border-radius: 5px; }
+QProgressBar#barBlue { border: none; background: @blue_track; border-radius: 5px; height: 10px; max-height: 10px; min-height: 10px; }
+QProgressBar#barBlue::chunk { background: @blue_bar; border-radius: 5px; }
+QToolTip { background: @surface; color: @text; border: 1px solid @border; }
 """
+
+
+def stylesheet():
+    """STYLE with the colours of the look in use."""
+    return re.sub(r"@([a-z_]+)", lambda m: theme.c(m.group(1)), STYLE)
 
 STATUS_TEXT = config.STATUS_TEXT
 ENGLISH_ROLE = Qt.UserRole + 1      # a cell's words in English, which decide a pill's colour
 _qt_translator = None
 
 
-def apply_theme(app):
-    """One light look on every PC. Without this, Windows dark theme draws dark
-    tick boxes and selections on this tool's light tables, which hides them."""
-    app.styleHints().setColorScheme(Qt.ColorScheme.Light)
-    app.setStyle("Fusion")
+def apply_theme(app, mode="light"):
+    """Shows the light or dark look, or the one Windows uses for "auto". The app sets every
+    colour itself, so Windows' own dark theme never mixes into the light look."""
+    look = theme.use(mode)
+    # Each of these restyles every widget the app has, so only when something actually changes.
+    scheme = Qt.ColorScheme.Dark if look == "dark" else Qt.ColorScheme.Light
+    if app.styleHints().colorScheme() != scheme:
+        app.styleHints().setColorScheme(scheme)
+    if app.style().name().lower() != "fusion":
+        app.setStyle("Fusion")
     pal = QPalette()
-    for role, colour in ((QPalette.Window, "#f6f7f9"), (QPalette.WindowText, "#1f2933"), (QPalette.Base, "#ffffff"),
-                         (QPalette.AlternateBase, "#f6f7f9"), (QPalette.Text, "#1f2933"), (QPalette.Button, "#ffffff"),
-                         (QPalette.ButtonText, "#1f2933"), (QPalette.ToolTipBase, "#ffffff"),
-                         (QPalette.ToolTipText, "#1f2933"), (QPalette.Highlight, "#bfe3d4"),
-                         (QPalette.HighlightedText, "#1f2933"), (QPalette.PlaceholderText, "#7b8794")):
-        pal.setColor(role, QColor(colour))
-    app.setPalette(pal)
+    for role, key in ((QPalette.Window, "page"), (QPalette.WindowText, "text"), (QPalette.Base, "surface"),
+                      (QPalette.AlternateBase, "page"), (QPalette.Text, "text"), (QPalette.Button, "surface"),
+                      (QPalette.ButtonText, "text"), (QPalette.ToolTipBase, "surface"),
+                      (QPalette.ToolTipText, "text"), (QPalette.Highlight, "selected"),
+                      (QPalette.HighlightedText, "selected_text"), (QPalette.PlaceholderText, "placeholder")):
+        pal.setColor(role, QColor(theme.c(key)))
+    if app.palette() != pal:
+        app.setPalette(pal)
+    return look
 
 
 def use_language(code):
@@ -173,8 +190,8 @@ class TickDelegate(QStyledItemDelegate):
         ticked = Qt.CheckState(state) == Qt.Checked
         painter.save()
         painter.setRenderHint(QPainter.Antialiasing)
-        painter.setPen(QPen(QColor("#0b6e4f" if ticked else "#52606d"), 2))
-        painter.setBrush(QColor("#0b6e4f" if ticked else "#ffffff"))
+        painter.setPen(QPen(QColor(theme.c("box_on" if ticked else "box_border")), 2))
+        painter.setBrush(QColor(theme.c("box_on" if ticked else "box_bg")))
         painter.drawRoundedRect(box, 4, 4)
         if ticked:
             painter.setPen(QPen(QColor("#ffffff"), 2.4))
@@ -185,14 +202,14 @@ class TickDelegate(QStyledItemDelegate):
 def pill_colours(text):
     """Background and text colour of a status pill, from its English words."""
     if text.startswith("⚠"):
-        return "#fdecc8", "#92400e"
+        return theme.c("pill_warn")
     if text.startswith(("Verified", "Resized", "Ready", "Done", "Original in Recycle")):
-        return "#d7f0e4", "#0b6e4f"
+        return theme.c("pill_good")
     if text.startswith(("Finding", "Encoding", "Measuring", "Working")):
-        return "#dbeafe", "#1d4ed8"
+        return theme.c("pill_busy")
     if text.startswith(("Original kept", "Failed")):
-        return "#fde2df", "#b42318"
-    return "#e8ebef", "#4b5563"
+        return theme.c("pill_bad")
+    return theme.c("pill_other")
 
 
 class PillDelegate(QStyledItemDelegate):
@@ -388,7 +405,16 @@ def tick_cell(identity, ticked=None):
     return it
 
 
-AMBER = QColor("#b45309")
+TONE_ROLE = Qt.UserRole + 2     # the theme colour a cell's text is drawn in
+
+
+def tone(it, key):
+    """Draws a cell's text in a colour of the look, kept when the look changes."""
+    it.setData(TONE_ROLE, key)
+    it.setForeground(QColor(theme.c(key)))
+    return it
+
+
 BELOW_TIP = N_("Below the quality target. Compare it with the original before removing the original.")
 
 
@@ -398,7 +424,7 @@ def score_cell(value, minimum):
     low = value < minimum
     it = cell(lambda: f"⚠ {num(value)}" if low else num(value), words(BELOW_TIP) if low else None, key=value)
     if low:
-        it.setForeground(AMBER)
+        tone(it, "amber")
     return it
 
 
@@ -440,7 +466,7 @@ def result_is_low(rec):
 def result_cell(rec):
     it = cell(lambda: result_text(rec), lambda: reason(rec.reason) or rec.output)
     if result_is_low(rec):
-        it.setForeground(AMBER)
+        tone(it, "amber")
     return it
 
 
@@ -669,7 +695,7 @@ class PlayerWindow(QDialog):
         self.close()
 
 
-STEPS = (N_("Find videos"), N_("See the saving"), N_("Convert"), N_("Compare and clean up"))
+STEPS = (N_("Find videos"), N_("See the savings"), N_("Convert"), N_("Compare and clean up"))
 CARDS = (N_("Files Processed"), N_("Space Saved"), N_("Current Batch"), N_("Time Remaining"))
 TABS = (N_("All"), N_("Completed"), N_("Active"), N_("Waiting"))
 STAGES = {"search": N_("Finding the right quality"), "encode": N_("Encoding"), "verify": N_("Measuring every frame"),
@@ -712,7 +738,14 @@ class MainWindow(QMainWindow):
             app=config.APP_NAME, version=config.VERSION), "setWindowTitle")
         self.setWindowIcon(QIcon(tools.icon_path()))
         self.resize(1320, 800)
-        self.setStyleSheet(STYLE)
+        self._tinted = []        # widgets whose own style holds a colour of the look
+        if QApplication.instance() is not None:
+            apply_theme(QApplication.instance(), self.settings.theme)
+        self.setStyleSheet(stylesheet())
+        self._windows_look = QTimer(self)
+        self._windows_look.setInterval(3000)
+        self._windows_look.timeout.connect(self._follow_windows)
+        self._windows_look.start()
 
         root = QWidget()
         lay = QHBoxLayout(root)
@@ -785,6 +818,40 @@ class MainWindow(QMainWindow):
         self._live[(id(widget), setter)] = (widget, setter, make)
         getattr(widget, setter)(make())
         return widget
+
+    def _tint(self, widget, style):
+        """A widget's own style that names colours of the look: built again when the look changes."""
+        self._tinted.append((widget, style))
+        widget.setStyleSheet(style())
+
+    def set_theme(self, mode):
+        """Light, dark or the same as Windows. Everything on screen changes at once; nothing else does."""
+        if self.settings.theme != mode:
+            self.settings.theme = mode
+            app_settings.save(self.db_path, self.settings)
+        self.apply_look()
+
+    def apply_look(self):
+        app = QApplication.instance()
+        if app is not None:
+            apply_theme(app, self.settings.theme)
+        else:
+            theme.use(self.settings.theme)
+        self.setStyleSheet(stylesheet())
+        for widget, style in self._tinted:
+            widget.setStyleSheet(style())
+        for table in self.findChildren(QTableWidget):
+            for r in range(table.rowCount()):
+                for col in range(table.columnCount()):
+                    it = table.item(r, col)
+                    if it is not None and it.data(TONE_ROLE):
+                        it.setForeground(QColor(theme.c(it.data(TONE_ROLE))))
+            table.viewport().update()
+
+    def _follow_windows(self):
+        """With "Same as Windows", a change of Windows' app mode shows here within a few seconds."""
+        if self.settings.theme == "auto" and theme.resolve("auto") != theme.name():
+            self.apply_look()
 
     def set_language(self, code):
         """Switches every word on screen at once. Nothing else changes."""
@@ -925,7 +992,7 @@ class MainWindow(QMainWindow):
         self.skip_test.setEnabled(False)
         self.skip_test.clicked.connect(self.convert_without_test)
         row.addWidget(self.skip_test)
-        self.to_estimate = self._button(N_("Next: see the saving  →"), "next")
+        self.to_estimate = self._button(N_("Next: see the savings  →"), "next")
         self.to_estimate.setEnabled(False)
         self.to_estimate.clicked.connect(lambda: self.go(1))
         row.addWidget(self.to_estimate)
@@ -1072,7 +1139,6 @@ class MainWindow(QMainWindow):
             for c, it in enumerate(vals, 1):
                 self.scan_table.setItem(i, c, it)
         # Everything else in the folder stays visible, with no tick box.
-        grey = QColor("#7b8794")
         for i, f in enumerate(res.other, len(res.h264)):
             name = config.FORMAT_NAMES.get(f.codec, f.codec.upper())
             mine = bool(original_stem(f.path) or f.label)
@@ -1090,10 +1156,10 @@ class MainWindow(QMainWindow):
                     cell(f"{f.width}×{f.height} {f.fps:.0f} fps", key=f.width * f.height),
                     cell(clock(f.duration), key=f.duration), cell(state, f.path)]
             box = tick_cell(f.path)
-            box.setForeground(grey)
+            tone(box, "muted")
             self.scan_table.setItem(i, 0, box)
             for c, it in enumerate(vals, 1):
-                it.setForeground(grey)
+                tone(it, "muted")
                 self.scan_table.setItem(i, c, it)
         self.scan_table.setSortingEnabled(True)
         self.scan_table.blockSignals(False)
@@ -1127,7 +1193,7 @@ class MainWindow(QMainWindow):
 
     # --- stage 2 ----------------------------------------------------------
     def _page_estimate(self):
-        p, v = self._page(N_("See the saving before anything converts"),
+        p, v = self._page(N_("See the savings before anything converts"),
                           N_("This makes short test encodes from a few of your own files and measures them. Your files "
                              "are only read, and nothing appears in your folders."))
         row = QHBoxLayout()
@@ -1998,22 +2064,26 @@ class MainWindow(QMainWindow):
                                       translate=False)
         self.language_box.setCurrentIndex(self.language_box.findData(i18n.language()))
         self.language_box.currentIndexChanged.connect(lambda _: self.set_language(self.language_box.currentData()))
-        self.hardware_box = add_combo(1, N_("Encode with"), [(N_("Graphics card (fast, recommended)"), "gpu"),
+        self.theme_box = add_combo(1, N_("Appearance"), [(N_("Same as Windows"), "auto"), (N_("Light"), "light"),
+                                                        (N_("Dark"), "dark")])
+        self.theme_box.setCurrentIndex(self.theme_box.findData(self.settings.theme))
+        self.theme_box.currentIndexChanged.connect(lambda _: self.set_theme(self.theme_box.currentData()))
+        self.hardware_box = add_combo(2, N_("Encode with"), [(N_("Graphics card (fast, recommended)"), "gpu"),
                                                              (N_("Processor (slow, works on any PC)"), "cpu")])
-        self.using_label = add_note(2)
+        self.using_label = add_note(3)
         self.using_label.show()
-        self.codec_box = add_combo(3, N_("Video format"), [(N_("H.265 (recommended)"), "h265"), ("AV1", "av1")])
-        self.codec_note = add_note(4)
-        self.resolution_box = add_combo(5, N_("Largest size"), [(N_("Keep the original resolution (recommended)"), "original"),
+        self.codec_box = add_combo(4, N_("Video format"), [(N_("H.265 (recommended)"), "h265"), ("AV1", "av1")])
+        self.codec_note = add_note(5)
+        self.resolution_box = add_combo(6, N_("Largest size"), [(N_("Keep the original resolution (recommended)"), "original"),
                                                                 ("4K", "4k"), ("1080p", "1080p"), ("720p", "720p")])
-        self.resolution_note = add_note(6)
+        self.resolution_note = add_note(7)
         self.details_box = self.live(QCheckBox(), N_("Show an Encoding column"))
-        grid.addWidget(self.details_box, 7, 1)
-        self.details_note = add_note(8)
+        grid.addWidget(self.details_box, 8, 1)
+        self.details_note = add_note(9)
         self.live(self.details_note, N_("Format, quality setting, resolution and bitrate of each conversion."))
         self.details_note.show()
         self.show_welcome_box = self.live(QCheckBox(), N_("Show the Welcome screen when the app opens"))
-        grid.addWidget(self.show_welcome_box, 9, 1)
+        grid.addWidget(self.show_welcome_box, 10, 1)
         inner.addWidget(card)
         inner.addWidget(self._advanced_card())
         inner.addStretch(1)
@@ -2151,7 +2221,8 @@ class MainWindow(QMainWindow):
                                               self.details_box.isChecked(), self.advanced_box.isChecked(),
                                               self.warn_mean_box.value(), self.warn_p1_box.value(), self.aim_box.isChecked(),
                                               self.minimum_box.isChecked(), self.min_mean_box.value(), self.min_p1_box.value(),
-                                              not self.show_welcome_box.isChecked(), self.settings.language)
+                                              not self.show_welcome_box.isChecked(), self.settings.language,
+                                              self.settings.theme)
         app_settings.save(self.db_path, self.settings)
         if old != key(self.settings):
             self.estimate = None        # the measured saving no longer applies
@@ -2161,8 +2232,8 @@ class MainWindow(QMainWindow):
         self._apply_settings_view()
 
     def _reset_settings(self):
-        """Every choice back to its default, except the language: that isn't about your videos."""
-        self.settings = app_settings.Settings(language=self.settings.language)
+        """Every choice back to its default, except the language and the look: they aren't about your videos."""
+        self.settings = app_settings.Settings(language=self.settings.language, theme=self.settings.theme)
         self._show_settings_values()
         self._settings_changed()
 
@@ -2363,7 +2434,7 @@ class MainWindow(QMainWindow):
             c = QFrame()
             c.setObjectName("card")
             if green:
-                c.setStyleSheet("#card { background:#eaf6f0; border:1px solid #b9dfcc; }")
+                self._tint(c, lambda: f"#card {{ background:{theme.c('note_bg')}; border:1px solid {theme.c('note_border')}; }}")
             lay = QVBoxLayout(c)
             lay.setContentsMargins(16, 12, 16, 12)
             lay.setSpacing(8)

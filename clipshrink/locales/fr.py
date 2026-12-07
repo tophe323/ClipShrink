@@ -3,7 +3,7 @@
 MESSAGES = {
     # --- Steps, pages and buttons
     "Find videos": "Trouver les vidéos",
-    "See the saving": "Voir le gain",
+    "See the savings": "Voir le gain",
     "Convert": "Convertir",
     "Compare and clean up": "Comparer et nettoyer",
     "Settings": "Paramètres",
@@ -13,7 +13,7 @@ MESSAGES = {
     "Choose the folder with your videos": "Choisissez le dossier contenant vos vidéos",
     "No folder chosen": "Aucun dossier choisi",
     "Find your videos": "Trouvez vos vidéos",
-    "Next: see the saving  →": "Suivant : voir le gain  →",
+    "Next: see the savings  →": "Suivant : voir le gain  →",
     "Reading your videos…": "Lecture de vos vidéos…",
     "File": "Fichier",
     "Folder": "Dossier",
@@ -34,8 +34,8 @@ MESSAGES = {
     "Left in place:": "Laissés en place :",
     "Left as they are:": "Laissés tels quels :",
 
-    # --- See the saving
-    "See the saving before anything converts": "Voyez le gain avant toute conversion",
+    # --- See the savings
+    "See the savings before anything converts": "Voyez le gain avant toute conversion",
     "This makes short test encodes from a few of your own files and measures them. Your files are only read, and nothing appears in your folders.":
         "L'outil fait de courts encodages d'essai à partir de quelques-uns de vos fichiers et les mesure. Vos fichiers sont seulement lus, et rien n'apparaît dans vos dossiers.",
     "Run the test encodes": "Lancer les encodages d'essai",
@@ -251,6 +251,10 @@ MESSAGES = {
     "Documentation:": "Documentation :",
     "Open in your browser": "Ouvrir dans votre navigateur",
     "Copy the link": "Copier le lien",
+    "Appearance": "Apparence",
+    "Same as Windows": "Comme Windows",
+    "Light": "Clair",
+    "Dark": "Sombre",
     "Buy me a coffee": "Offrez-moi un café",
     "Like {app}? You can support it with a coffee on Ko-fi.": "Vous aimez {app} ? Vous pouvez le soutenir avec un café sur Ko-fi.",
     "Project:": "Projet :",

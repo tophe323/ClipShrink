@@ -370,7 +370,7 @@ def test_each_language_shows_on_every_page(win, code):
     for i in range(6):
         win.go(i)
     labels = " ".join(x.text() for x in win.findChildren(QLabel))
-    for english in ("Find your videos", "See the saving before anything converts", "Compare and clean up",
+    for english in ("Find your videos", "See the savings before anything converts", "Compare and clean up",
                     "Shrink your videos, keep the quality.", "Language", "Advanced"):
         assert m[english] in labels, (code, english)
 

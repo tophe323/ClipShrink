@@ -30,7 +30,7 @@ These early trial encodes of one real 101.4 MB clip, on the processor, show the 
 | CRF 22 | 24.3 MB | 95.2 | 88.7 |
 | CRF 26 | 12.6 MB | 90.3 | 83.6 |
 
-Your footage will behave differently, so run the test encodes on [See the saving](estimates.md) after changing a value.
+Your footage will behave differently, so run the test encodes on [See the savings](estimates.md) after changing a value.
 
 ## Don't keep a conversion below a minimum
 

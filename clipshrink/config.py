@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from .i18n import N_, g, tr
 
 APP_NAME = "ClipShrink"
-VERSION = "1.9.1"
+VERSION = "1.10"
 PROJECT_URL = "https://github.com/tophe323/ClipShrink"
 DOCS_URL = "https://tophe323.github.io/ClipShrink/"
 KOFI_URL = "https://ko-fi.com/tophe323"

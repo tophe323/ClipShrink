@@ -1,6 +1,6 @@
 # History of check runs
 
-Every completed full run while building versions 1.1 to 1.9.1. A "full run" is one execution of `check.bat` (or `python check.py`), which runs the whole test suite and passes only if every test passes; a skipped test counts as a failure. Each run appends a row to `docs/check_history.md`. Your own runs are logged there, and that file stays on your PC.
+Every completed full run while building versions 1.1 to 1.10. A "full run" is one execution of `check.bat` (or `python check.py`), which runs the whole test suite and passes only if every test passes; a skipped test counts as a failure. Each run appends a row to `docs/check_history.md`. Your own runs are logged there, and that file stays on your PC.
 
 For how the tests are organized and how to run them, see [Testing](development/testing.md).
 
@@ -40,3 +40,6 @@ For how the tests are organized and how to run them, see [Testing](development/t
 | 2026-12-06 15:49 | 0.0 min | 0 | -1 | 1 | 0 | FAIL | 1.9.1: Python crashed at start-up (access violation); the PC needs checking |
 | 2026-12-06 18:55 | 0.1 min | 0 | -1 | 1 | 0 | FAIL | 1.9.1: stopped by Windows during the PC restart (code 0x40010004) |
 | 2026-12-06 20:20 | 20.6 min | 403 | 403 | 0 | 0 | PASS | 1.9.1: Buy me a coffee in About, Ko-fi badge and FUNDING.yml; after a PC restart |
+| 2026-12-07 16:18 | 0.0 min | 1 | 0 | 1 | 0 | FAIL | 1.10: a typing slip in the new appearance test stopped it from loading; fixed |
+| 2026-12-07 16:18 | 115.4 min | 0 | -1 | 1 | 0 | FAIL | 1.10: stopped by hand; every new window restyled all earlier ones, so the run slowed to a crawl; fixed |
+| 2026-12-07 18:45 | 19.9 min | 413 | 413 | 0 | 0 | PASS | 1.10: Appearance setting (light, dark, same as Windows), step 2 renamed See the savings |

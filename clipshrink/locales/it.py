@@ -3,7 +3,7 @@
 MESSAGES = {
     # --- Steps, pages and buttons
     "Find videos": "Trova i video",
-    "See the saving": "Vedi il risparmio",
+    "See the savings": "Vedi il risparmio",
     "Convert": "Converti",
     "Compare and clean up": "Confronta e pulisci",
     "Settings": "Impostazioni",
@@ -13,7 +13,7 @@ MESSAGES = {
     "Choose the folder with your videos": "Scegli la cartella con i tuoi video",
     "No folder chosen": "Nessuna cartella scelta",
     "Find your videos": "Trova i tuoi video",
-    "Next: see the saving  →": "Avanti: vedi il risparmio  →",
+    "Next: see the savings  →": "Avanti: vedi il risparmio  →",
     "Reading your videos…": "Lettura dei tuoi video…",
     "File": "File",
     "Folder": "Cartella",
@@ -34,8 +34,8 @@ MESSAGES = {
     "Left in place:": "Rimasti al loro posto:",
     "Left as they are:": "Rimasti come sono:",
 
-    # --- See the saving
-    "See the saving before anything converts": "Vedi il risparmio prima di convertire",
+    # --- See the savings
+    "See the savings before anything converts": "Vedi il risparmio prima di convertire",
     "This makes short test encodes from a few of your own files and measures them. Your files are only read, and nothing appears in your folders.":
         "Vengono fatte brevi codifiche di prova da alcuni dei tuoi file, poi misurate. I tuoi file vengono solo letti e nelle tue cartelle non compare nulla.",
     "Run the test encodes": "Avvia le codifiche di prova",
@@ -251,6 +251,10 @@ MESSAGES = {
     "Documentation:": "Documentazione:",
     "Open in your browser": "Apri nel browser",
     "Copy the link": "Copia il link",
+    "Appearance": "Aspetto",
+    "Same as Windows": "Come Windows",
+    "Light": "Chiaro",
+    "Dark": "Scuro",
     "Buy me a coffee": "Offrimi un caffè",
     "Like {app}? You can support it with a coffee on Ko-fi.": "Ti piace {app}? Puoi sostenerlo con un caffè su Ko-fi.",
     "Project:": "Progetto:",
