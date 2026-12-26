@@ -12,9 +12,18 @@ def _base():
     return Path(__file__).resolve().parents[1] / "vendor"
 
 
-def icon_path():
+def _assets():
     root = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
-    return str(root / "assets" / "clipshrink.ico")
+    return root / "assets"
+
+
+def icon_path():
+    return str(_assets() / "clipshrink.ico")
+
+
+def ui_dir():
+    """The small pictures the stylesheet uses: arrows and the tick."""
+    return (_assets() / "ui").as_posix()
 
 
 def ffmpeg():

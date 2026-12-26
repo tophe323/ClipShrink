@@ -50,6 +50,7 @@ flowchart LR
 | `tools.py` | Finds the bundled programs (FFmpeg, mpv) and runs them without console windows. Also keeps Windows awake during a batch. |
 | `config.py` | Fixed rules of the tool: version, thresholds, quality settings per encoder, the quality policy, output suffixes, size choices. Not user settings. |
 | `theme.py` | The light and dark looks: every colour the app draws, by name, and which look "Same as Windows" means right now. |
+| `icons.py` | The outline icons, drawn in any colour of the look. The arrows and the tick used by the stylesheet are in `assets/ui`. |
 | `settings.py` | The user's choices, saved in `settings.json`. A damaged file, unknown value or impossible number falls back to the default. |
 | `cli.py` | Internal headless batch, see below. |
 

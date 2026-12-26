@@ -6,13 +6,13 @@ retranslate() can build it again in the new language."""
 import ctypes, html, re
 import os, subprocess, sys, threading, time
 from pathlib import Path
-from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, QUrl, QObject, QPointF, QRectF, Qt, QTimer, QTranslator, Signal
+from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, QSize, QUrl, QObject, QPointF, QRectF, Qt, QTimer, QTranslator, Signal
 from PySide6.QtGui import QIcon, QCursor, QDesktopServices, QColor, QKeySequence, QPainter, QPalette, QPen, QShortcut
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QScrollArea,
                                QButtonGroup, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QMainWindow, QMenu, QMessageBox,
                                QProgressBar, QPushButton, QSlider, QStackedWidget, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTableWidget, QTableWidgetItem,
                                QTextBrowser, QVBoxLayout, QWidget)
-from . import config, db, encode, i18n, reports, scan, settings as app_settings, theme, tools, trash
+from . import config, db, encode, i18n, icons, reports, scan, settings as app_settings, theme, tools, trash
 from .encode import Stopped
 from .engine import Converter, forget_everything
 from .estimate import estimate_savings
@@ -23,67 +23,118 @@ from .label import current_settings, describe, differs, previous_settings
 
 # Colours are named, @like_this, and filled in from theme.py for the look in use.
 STYLE = """
-QWidget { font-family: 'Segoe UI'; font-size: 10.5pt; color: @text; }
-QMainWindow, #page { background: @page; }
+QWidget { font-family: 'Segoe UI Variable Text', 'Segoe UI'; font-size: 10.5pt; color: @text; }
+QMainWindow, QDialog, #page { background: @page; }
+QLabel, QCheckBox { background: transparent; border: none; }
 #rail { background: @rail; }
-#stepOn  { color: white; font-weight: 600; background: #2c3a48; border-radius: 8px; border-left: 3px solid #2fa37c; padding: 10px; }
-#stepOff { color: #9fb0c0; padding: 10px; }
-#stepDone { color: #d5dee6; padding: 10px; }
-#stepCheck { color: #5fd3a5; font-weight: 700; background: transparent; border: none; padding: 0; }
-#title { font-size: 18pt; font-weight: 600; }
-#hint  { color: @hint; }
-#big   { font-size: 22pt; font-weight: 600; color: @big; }
-#card  { background: @surface; border: 1px solid @border; border-radius: 10px; }
-#statTitle { color: @stat_title; font-size: 10pt; background: transparent; border: none; }
-#statValue { font-size: 17pt; font-weight: 600; background: transparent; border: none; }
-#statGood { font-size: 17pt; font-weight: 600; color: @good; background: transparent; border: none; }
-#barLabel { font-size: 10pt; background: transparent; border: none; }
-QPushButton { padding: 7px 14px; border: 1px solid @control_border; border-radius: 8px; background: @surface; }
-QPushButton:hover { background: @hover; }
-QPushButton:disabled { color: @disabled_text; background: @disabled_bg; }
-QPushButton#primary { background: @primary; color: @on_primary; border: none; font-weight: 600; padding: 9px 20px; }
-QPushButton#primary:hover { background: @primary_hover; }
-QPushButton#primary:disabled { background: @primary_off; color: @disabled_text; }
-QPushButton#next { background: @next; color: white; border: none; font-weight: 600; padding: 9px 20px; }
-QPushButton#next:hover { background: @next_hover; }
-QPushButton#next:disabled { background: @next_off; color: @disabled_text; }
-QPushButton#danger { background: @danger; color: white; border: none; font-weight: 600; padding: 9px 20px; }
-QPushButton#danger:disabled { background: @danger_off; color: @disabled_text; }
-QPushButton#tab { border: 1px solid transparent; background: transparent; padding: 5px 12px; }
-QPushButton#tab:hover { background: @hover; }
-QPushButton#tab:checked { background: @surface; border: 1px solid @control_border; font-weight: 600; }
-QPushButton#view { padding: 7px 10px; }
-QPushButton#view:checked { background: @view_on; border: 1px solid @primary; font-weight: 600; }
-QTableWidget { background: @table; border: 1px solid @border; border-radius: 10px; }
-QHeaderView::section { background: @header; border: none; border-bottom: 1px solid @border; padding: 7px 6px; font-weight: 600; }
-QTableWidget { selection-background-color: @selected; selection-color: @selected_text; }
-QTableWidget::item { border-bottom: 1px solid @row_line; }
+#brand { color: white; font-size: 14pt; font-weight: 700; }
+#step { background: transparent; border-radius: 10px; }
+#step[state="on"] { background: @rail_on; }
+#step[state="here"]:hover { background: @rail_hover; }
+#step QLabel { color: @rail_muted; }
+#step[state="done"] QLabel, #step[state="here"] QLabel { color: @rail_text; }
+#step[state="on"] QLabel { color: white; font-weight: 600; }
+#step QLabel#stepCheck { color: @rail_check; font-weight: 700; }
+QPushButton#railButton { color: @rail_text; background: transparent; text-align: left; padding: 0 8px; min-height: 38px; border-radius: 10px; font-weight: 400; }
+QPushButton#railButton:hover { background: @rail_hover; }
+QPushButton#railButton:checked { background: @rail_on; color: white; font-weight: 600; }
+#title { font-size: 18pt; font-weight: 700; }
+#hero { font-size: 28pt; font-weight: 700; }
+#lead { font-size: 14pt; color: @hint; }
+#strong { font-weight: 600; }
+#cardTitle { font-size: 12pt; font-weight: 600; }
+#hint { color: @hint; }
+#big { font-size: 22pt; font-weight: 700; color: @good; }
+#card { background: @surface; border: none; border-radius: 18px; }
+#note { background: @note_bg; border: none; border-radius: 18px; }
+#statTitle { color: @hint; font-size: 10pt; }
+#statValue { font-size: 18pt; font-weight: 700; }
+#statGood { font-size: 18pt; font-weight: 700; color: @good; }
+#barLabel { font-size: 10pt; color: @hint; }
+QPushButton { padding: 0 14px; min-height: 34px; border: 2px solid transparent; border-radius: 10px; background: @fill; color: @accent; font-weight: 600; }
+QPushButton:hover { background: @fill_hover; }
+QPushButton:focus { border-color: @focus; }
+QPushButton:disabled { color: @disabled_text; background: @fill; }
+QPushButton#primary, QPushButton#next { background: @primary; color: @on_primary; padding: 0 20px; }
+QPushButton#primary:hover, QPushButton#next:hover { background: @primary_hover; }
+QPushButton#primary:focus, QPushButton#next:focus, QPushButton#danger:focus { border-color: @text; }
+QPushButton#danger { background: @danger; color: white; padding: 0 20px; }
+QPushButton#danger:hover { background: @danger_hover; }
+QPushButton#primary:disabled, QPushButton#next:disabled, QPushButton#danger:disabled { background: @fill; color: @disabled_text; }
+QPushButton[big="true"] { min-height: 44px; font-size: 12pt; }
+QPushButton#small { padding: 0 10px; min-height: 26px; }
+#segments { background: @fill; border-radius: 10px; }
+QPushButton#tab { background: transparent; color: @hint; padding: 0 14px; min-height: 26px; border-radius: 8px; }
+QPushButton#tab:hover { background: @fill; }
+QPushButton#tab:checked { background: @segment; color: @text; }
+QTableWidget { background: transparent; border: none; selection-background-color: @selected; selection-color: @selected_text; }
+QHeaderView, QHeaderView::section { background: @surface; }
+QHeaderView::section { color: @hint; border: none; border-bottom: 1px solid @line; padding: 7px 6px; font-size: 9.5pt; font-weight: 600; }
+QTableWidget::item { border-bottom: 1px solid @line; padding: 0 3px; }
 QTableWidget::item:selected { background: @selected; color: @selected_text; }
-QTableWidget::item:hover { background: @row_hover; }
-QTableCornerButton::section { background: @header; border: none; }
-QTextBrowser { background: @surface; border: 1px solid @border; border-radius: 8px; }
-QComboBox { background: @surface; padding: 5px; border: 1px solid @control_border; border-radius: 8px; }
-QComboBox QAbstractItemView { background: @surface; color: @text; selection-background-color: @selected; selection-color: @selected_text; }
-QCheckBox { background: transparent; }
+QTableWidget::item:hover:!selected { background: @row_hover; }
+QTableCornerButton::section { background: @surface; border: none; }
+QTextBrowser { background: @surface; border: none; border-radius: 14px; padding: 6px 10px; }
+QComboBox, QDoubleSpinBox { background: @field; border: 2px solid transparent; border-radius: 10px; padding: 0 10px; min-height: 32px; }
+QComboBox:hover, QDoubleSpinBox:hover { background: @fill_hover; }
+QComboBox:focus, QDoubleSpinBox:focus { border-color: @focus; }
+QComboBox:disabled, QDoubleSpinBox:disabled { color: @disabled_text; }
+QComboBox { padding: 0 0 0 10px; }
+QComboBox::drop-down { border: none; width: 26px; }
+QComboBox::down-arrow { image: url("$UI/@img_down"); width: 16px; height: 16px; }
+QComboBox QAbstractItemView { background: @menu; color: @text; border: 1px solid @line; padding: 4px; outline: none; selection-background-color: @selected; selection-color: @selected_text; }
+QComboBox QAbstractItemView::item { min-height: 30px; }
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { subcontrol-origin: border; border: none; background: transparent; width: 24px; }
+QDoubleSpinBox::up-button { subcontrol-position: top right; }
+QDoubleSpinBox::down-button { subcontrol-position: bottom right; }
+QDoubleSpinBox::up-arrow { image: url("$UI/@img_up"); width: 12px; height: 12px; }
+QDoubleSpinBox::down-arrow { image: url("$UI/@img_down"); width: 12px; height: 12px; }
+QCheckBox { spacing: 10px; min-height: 26px; }
 QCheckBox:disabled { color: @disabled_text; }
-QDoubleSpinBox { background: @surface; padding: 4px; border: 1px solid @control_border; border-radius: 6px; }
-QDoubleSpinBox:disabled { background: @disabled_bg; color: @disabled_text; }
+QCheckBox::indicator { width: 18px; height: 18px; border: 2px solid @box_border; border-radius: 6px; background: @box_bg; }
+QCheckBox::indicator:hover, QCheckBox::indicator:focus { border-color: @focus; }
+QCheckBox::indicator:checked { background: @box_on; border-color: @box_on; image: url("$UI/check.svg"); }
+QCheckBox::indicator:disabled { border-color: @track; }
+QCheckBox::indicator:checked:disabled { background: @disabled_text; border-color: @disabled_text; }
 QScrollArea { background: transparent; border: none; }
-QCheckBox::indicator { width: 16px; height: 16px; border: 2px solid @box_border; border-radius: 4px; background: @box_bg; }
-QCheckBox::indicator:checked { background: @box_on; border-color: @box_on; }
-QProgressBar { border: 1px solid @control_border; border-radius: 8px; text-align: center; background: @surface; height: 22px; }
-QProgressBar::chunk { background: @bar; border-radius: 7px; }
-QProgressBar#barGreen { border: none; background: @green_track; border-radius: 5px; height: 10px; max-height: 10px; min-height: 10px; }
-QProgressBar#barGreen::chunk { background: @green_bar; border-radius: 5px; }
-QProgressBar#barBlue { border: none; background: @blue_track; border-radius: 5px; height: 10px; max-height: 10px; min-height: 10px; }
-QProgressBar#barBlue::chunk { background: @blue_bar; border-radius: 5px; }
-QToolTip { background: @surface; color: @text; border: 1px solid @border; }
+QAbstractScrollArea::corner { background: transparent; border: none; }
+QScrollBar:vertical { background: transparent; width: 12px; margin: 0; }
+QScrollBar:horizontal { background: transparent; height: 12px; margin: 0; }
+QScrollBar::handle { background: @scroll; border-radius: 4px; margin: 2px; }
+QScrollBar::handle:hover { background: @scroll_hover; }
+QScrollBar::handle:vertical { min-height: 36px; }
+QScrollBar::handle:horizontal { min-width: 36px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QProgressBar { border: none; border-radius: 4px; background: @track; color: transparent; height: 8px; min-height: 8px; max-height: 8px; }
+QProgressBar::chunk { background: @bar_all; border-radius: 4px; }
+QProgressBar#barFile::chunk { background: @bar_file; }
+QSlider::groove:horizontal { background: @track; height: 6px; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: @bar_all; border-radius: 3px; }
+QSlider::handle:horizontal { background: @bar_all; width: 16px; height: 16px; margin: -5px 0; border-radius: 8px; }
+QMenu { background: @menu; border: 1px solid @line; padding: 4px; }
+QMenu::item { padding: 7px 18px; border-radius: 6px; }
+QMenu::item:selected { background: @selected; color: @selected_text; }
+QToolTip { background: @menu; color: @text; border: 1px solid @line; padding: 5px; }
 """
 
 
 def stylesheet():
     """STYLE with the colours of the look in use."""
-    return re.sub(r"@([a-z_]+)", lambda m: theme.c(m.group(1)), STYLE)
+    return re.sub(r"@([a-z_]+)", lambda m: theme.c(m.group(1)), STYLE).replace("$UI", tools.ui_dir())
+
+
+def set_role(widget, name):
+    """Gives a button another look: "primary" for the one thing to do next, "" for a quiet one."""
+    if widget.objectName() != name:
+        widget.setObjectName(name)
+        repolish(widget)
+
+
+def repolish(widget):
+    for w in (widget, *widget.findChildren(QWidget)):
+        w.style().unpolish(w)
+        w.style().polish(w)
 
 STATUS_TEXT = config.STATUS_TEXT
 ENGLISH_ROLE = Qt.UserRole + 1      # a cell's words in English, which decide a pill's colour
@@ -105,7 +156,8 @@ def apply_theme(app, mode="light"):
                       (QPalette.AlternateBase, "page"), (QPalette.Text, "text"), (QPalette.Button, "surface"),
                       (QPalette.ButtonText, "text"), (QPalette.ToolTipBase, "surface"),
                       (QPalette.ToolTipText, "text"), (QPalette.Highlight, "selected"),
-                      (QPalette.HighlightedText, "selected_text"), (QPalette.PlaceholderText, "placeholder")):
+                      (QPalette.HighlightedText, "selected_text"), (QPalette.PlaceholderText, "hint"),
+                      (QPalette.Link, "accent"), (QPalette.LinkVisited, "accent")):
         pal.setColor(role, QColor(theme.c(key)))
     if app.palette() != pal:
         app.setPalette(pal)
@@ -192,7 +244,7 @@ class TickDelegate(QStyledItemDelegate):
         painter.setRenderHint(QPainter.Antialiasing)
         painter.setPen(QPen(QColor(theme.c("box_on" if ticked else "box_border")), 2))
         painter.setBrush(QColor(theme.c("box_on" if ticked else "box_bg")))
-        painter.drawRoundedRect(box, 4, 4)
+        painter.drawRoundedRect(box, 6, 6)
         if ticked:
             painter.setPen(QPen(QColor("#ffffff"), 2.4))
             painter.drawPolyline([QPointF(c.x() - 5, c.y()), QPointF(c.x() - 1.5, c.y() + 4), QPointF(c.x() + 5, c.y() - 4)])
@@ -224,7 +276,8 @@ class PillDelegate(QStyledItemDelegate):
             return
         back, fore = pill_colours(index.data(ENGLISH_ROLE) or text)
         metrics = option.fontMetrics
-        r = QRectF(option.rect).adjusted(5, 4, -5, -4)
+        r = QRectF(option.rect).adjusted(5, 0, -5, 0)
+        r = QRectF(r.x(), r.center().y() - 13, r.width(), 26)
         width = min(r.width(), metrics.horizontalAdvance(text) + 18)
         pill = QRectF(r.x(), r.y(), width, r.height())
         painter.save()
@@ -315,7 +368,7 @@ def table(headers, stretch=0, ticks=False, wide=None, pills=None, right=()):
     t.setTextElideMode(Qt.ElideMiddle)
     t.setShowGrid(False)
     t.setWordWrap(False)    # a folder path must stay on one line
-    t.verticalHeader().setDefaultSectionSize(32)
+    t.verticalHeader().setDefaultSectionSize(38)
     h = t.horizontalHeader()
     h.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
     for c in right:
@@ -344,6 +397,30 @@ def table(headers, stretch=0, ticks=False, wide=None, pills=None, right=()):
     return t
 
 
+def in_card(t):
+    """A table inside a white card: the card has the round corners, so no row is ever cut by one."""
+    card = QFrame()
+    card.setObjectName("card")
+    lay = QVBoxLayout(card)
+    lay.setContentsMargins(10, 8, 6, 10)
+    lay.addWidget(t)
+    return card
+
+
+def segments(buttons, parent):
+    """Buttons of which one is always chosen, side by side in one grey strip. The strip needs its
+    window from the start: without one, Python and Qt could both free it when the app closes."""
+    strip = QFrame(parent)
+    strip.setObjectName("segments")
+    row = QHBoxLayout(strip)
+    row.setContentsMargins(2, 2, 2, 2)
+    row.setSpacing(2)
+    for b in buttons:
+        b.setObjectName("tab")
+        row.addWidget(b)
+    return strip
+
+
 def retranslate_table(t):
     for c in range(t.columnCount()):
         t.horizontalHeaderItem(c).setText(tr(column_key(t, c)))
@@ -355,6 +432,7 @@ def retranslate_table(t):
 
 
 MAX_FOLDER_WIDTH = 340
+MIN_FOLDER_WIDTH = 90
 
 
 def fit_columns(t, force=False):
@@ -363,9 +441,13 @@ def fit_columns(t, force=False):
         return
     t.setProperty("fitting", True)
     t.resizeColumnsToContents()
-    for c in range(t.columnCount()):
-        if column_key(t, c) == "Folder" and t.columnWidth(c) > MAX_FOLDER_WIDTH:
-            t.setColumnWidth(c, MAX_FOLDER_WIDTH)      # a long path shouldn't push everything off screen
+    shown = [c for c in range(t.columnCount()) if not t.isColumnHidden(c)]
+    folder = next((c for c in shown if column_key(t, c) == "Folder"), None)
+    if folder is not None:
+        # A long path shouldn't push the result off screen. Its tooltip has all of it.
+        last = max(t.sizeHintForColumn(shown[-1]), t.horizontalHeader().sectionSizeHint(shown[-1]))
+        spare = t.viewport().width() - last - sum(t.columnWidth(c) for c in shown[:-1] if c != folder)
+        t.setColumnWidth(folder, min(t.columnWidth(folder), MAX_FOLDER_WIDTH, max(spare, MIN_FOLDER_WIDTH)))
     t.setProperty("fitting", False)
     if force:
         t.setProperty("user_sized", False)
@@ -475,13 +557,42 @@ def left_in_place(refused, heading=N_("Left in place:")):
 
 
 class StepLabel(QLabel):
-    """A step in the left pane. Clicking the current one leaves a side page."""
+    """A step's name in the left pane."""
     clicked = Signal()
 
     def mouseReleaseEvent(self, ev):
         if ev.button() == Qt.LeftButton and self.rect().contains(ev.position().toPoint()):
             self.clicked.emit()
-        super().mouseReleaseEvent(ev)
+        ev.accept()     # the row behind it must not count the same click again
+
+
+class StepRow(QFrame):
+    """A step in the left pane: icon, name and tick. Clicking the current one leaves a side page."""
+    clicked = Signal()
+
+    def __init__(self, icon, label, check):
+        super().__init__()
+        self.setObjectName("step")
+        self.icon_name = icon
+        self.mark, self.label = QLabel(), label
+        row = QHBoxLayout(self)
+        row.setContentsMargins(10, 9, 10, 9)
+        row.setSpacing(10)
+        row.addWidget(self.mark)
+        row.addWidget(label, 1)
+        row.addWidget(check)
+        self.set_state("off")
+
+    def set_state(self, state):
+        """on: the page shown. here: the step to go back to from a side page. done or off: the others."""
+        self.setProperty("state", state)
+        colour = {"on": "on_primary", "off": "rail_muted"}.get(state, "rail_text")
+        self.mark.setPixmap(icons.pixmap(self.icon_name, theme.c(colour)))
+        repolish(self)
+
+    def mouseReleaseEvent(self, ev):
+        if ev.button() == Qt.LeftButton and self.rect().contains(ev.position().toPoint()):
+            self.clicked.emit()
 
 
 class DeleteDialog(QDialog):
@@ -491,6 +602,8 @@ class DeleteDialog(QDialog):
         self.setWindowTitle(tr("Send originals to the Recycle Bin?"))
         self.resize(540, 280)
         v = QVBoxLayout(self)
+        v.setContentsMargins(24, 20, 24, 20)
+        v.setSpacing(14)
         lab = QLabel(text)
         lab.setWordWrap(True)
         v.addWidget(lab)
@@ -534,7 +647,8 @@ class PlayerWindow(QDialog):
                      tr("Conversion ({codec})").format(codec=codec)):
             lab = QLabel(text)
             lab.setAlignment(Qt.AlignCenter)
-            lab.setStyleSheet("font-weight:600; padding:6px;")
+            lab.setObjectName("strong")
+            lab.setContentsMargins(6, 10, 6, 6)
             heads.addWidget(lab)
         v.addLayout(heads)
         self.video = QWidget()
@@ -543,8 +657,13 @@ class PlayerWindow(QDialog):
         v.addWidget(self.video, 1)
         self.slider = ClickSlider(Qt.Horizontal)
         self.slider.setRange(0, 10000)
+        slide = QHBoxLayout()
+        slide.setContentsMargins(12, 0, 16, 0)
+        slide.addWidget(self.slider)
+        v.addLayout(slide)
         row = QHBoxLayout()
-        row.setContentsMargins(10, 0, 10, 0)
+        row.setContentsMargins(12, 0, 16, 4)
+        v.addLayout(row)
         self.play_btn = QPushButton(tr("Play"))
         self.back_btn = QPushButton(tr("◀ Frame"))
         self.next_btn = QPushButton(tr("Frame ▶"))
@@ -552,7 +671,6 @@ class PlayerWindow(QDialog):
         views = QButtonGroup(self)
         for zoom, text in VIEWS:
             b = QPushButton(tr(text))
-            b.setObjectName("view")
             b.setCheckable(True)
             b.clicked.connect(lambda _, z=zoom: self.set_view(z))
             views.addButton(b)
@@ -565,12 +683,10 @@ class PlayerWindow(QDialog):
         self.time_lab = QLabel("0:00 / 0:00")
         self.score = QLabel(tr("VMAF average {mean}, worst 1% {p1}").format(mean=num(rec.vmaf_mean), p1=num(rec.vmaf_p1)))
         self.score.setObjectName("hint")
-        for w in (self.play_btn, self.back_btn, self.next_btn, *self.view_btns.values(), self.drag_hint, self.time_lab):
+        for w in (self.play_btn, self.back_btn, self.next_btn, segments(self.view_btns.values(), self), self.drag_hint, self.time_lab):
             row.addWidget(w)
         row.addStretch(1)
         row.addWidget(self.score)
-        v.addWidget(self.slider)
-        v.addLayout(row)
         self.player = None
         self.rec = rec
         self.dragging = False
@@ -697,16 +813,17 @@ class PlayerWindow(QDialog):
 
 STEPS = (N_("Find videos"), N_("See the savings"), N_("Convert"), N_("Compare and clean up"))
 CARDS = (N_("Files Processed"), N_("Space Saved"), N_("Current Batch"), N_("Time Remaining"))
+STEP_ICONS = ("folder", "savings", "convert", "compare")
 TABS = (N_("All"), N_("Completed"), N_("Active"), N_("Waiting"))
 STAGES = {"search": N_("Finding the right quality"), "encode": N_("Encoding"), "verify": N_("Measuring every frame"),
           "done": N_("Done")}
 SHORT_STAGES = {"search": N_("Finding quality"), "encode": N_("Encoding"), "verify": N_("Measuring")}
 WELCOME = (
-    ("🎯", N_("Zero guesswork"), N_("No bitrates or codecs to configure. ClipShrink automatically finds the right "
+    ("target", N_("Zero guesswork"), N_("No bitrates or codecs to configure. ClipShrink automatically finds the right "
                                     "compression balance for every video.")),
-    ("👁️", N_("Measured frame-by-frame"), N_("Every result is scored against the original using Netflix's VMAF visual "
+    ("film", N_("Measured frame-by-frame"), N_("Every result is scored against the original using Netflix's VMAF visual "
                                              "quality metric, and any clip that misses the target is clearly flagged.")),
-    ("🛡️", N_("You stay in control"), N_("Conversions are saved as new files alongside your originals. Compare both "
+    ("shield", N_("You stay in control"), N_("Conversions are saved as new files alongside your originals. Compare both "
                                          "versions side by side before deciding what to send to the Recycle Bin.")))
 
 
@@ -737,8 +854,8 @@ class MainWindow(QMainWindow):
         self.live(self, lambda: tr("{app} {version}: shrink videos, keep the quality").format(
             app=config.APP_NAME, version=config.VERSION), "setWindowTitle")
         self.setWindowIcon(QIcon(tools.icon_path()))
-        self.resize(1320, 800)
-        self._tinted = []        # widgets whose own style holds a colour of the look
+        self.resize(1360, 800)
+        self._icons = []         # labels and buttons that show an icon in a colour of the look
         if QApplication.instance() is not None:
             apply_theme(QApplication.instance(), self.settings.theme)
         self.setStyleSheet(stylesheet())
@@ -753,37 +870,37 @@ class MainWindow(QMainWindow):
         lay.setSpacing(0)
         rail = QFrame()
         rail.setObjectName("rail")
-        rail.setFixedWidth(210)
+        rail.setFixedWidth(260)
         rv = QVBoxLayout(rail)
         rv.setContentsMargins(12, 18, 12, 12)
+        rv.setSpacing(4)
         name = QLabel(config.APP_NAME)
-        name.setStyleSheet("color:white; font-size:15pt; font-weight:600; padding:6px 10px 14px 10px;")
+        name.setObjectName("brand")
+        name.setContentsMargins(10, 4, 10, 14)
         rv.addWidget(name)
         self.steps = []
         self.step_checks = []
+        self.step_rows = []
         for n, t in enumerate(STEPS):
             lab = StepLabel()
             lab.setWordWrap(True)       # "Vergleichen und aufräumen" needs two lines
             self.live(lab, lambda n=n, t=t: f"{n + 1}  {tr(t)}")
-            lab.clicked.connect(lambda n=n: self._step_clicked(n))
-            lab.setObjectName("stepOff")
-            # The tick sits beside the step, so a long name never runs under it.
-            row = QHBoxLayout()
-            row.setSpacing(2)
-            row.addWidget(lab, 1)
             check = QLabel("✓")
             check.setObjectName("stepCheck")
-            check.setFixedWidth(16)
             check.hide()
-            row.addWidget(check)
-            rv.addLayout(row)
+            step = StepRow(STEP_ICONS[n], lab, check)
+            for part in (lab, step):
+                part.clicked.connect(lambda n=n: self._step_clicked(n))
+            rv.addWidget(step)
             self.steps.append(lab)
             self.step_checks.append(check)
+            self.step_rows.append(step)
         rv.addStretch(1)
-        side = ("QPushButton { color:#cfd8e0; background:transparent; border:1px solid #52606d; text-align:left; }"
-                "QPushButton:hover { background:#3a4a5a; }")
         self.settings_btn = self.live(QPushButton(), N_("Settings"))
-        self.settings_btn.setStyleSheet(side)
+        self.settings_btn.setObjectName("railButton")
+        self.settings_btn.setCheckable(True)
+        self.settings_btn.setIconSize(QSize(26, 20))
+        self._icon(self.settings_btn, "settings", "rail_text", gap=6)
         self.settings_btn.clicked.connect(lambda: self.go(4))
         rv.addWidget(self.settings_btn)
         lay.addWidget(rail)
@@ -819,10 +936,18 @@ class MainWindow(QMainWindow):
         getattr(widget, setter)(make())
         return widget
 
-    def _tint(self, widget, style):
-        """A widget's own style that names colours of the look: built again when the look changes."""
-        self._tinted.append((widget, style))
-        widget.setStyleSheet(style())
+    def _icon(self, widget, name, key="accent", size=20, gap=0):
+        """Shows an icon on a label or a button, drawn again when the look changes."""
+        self._icons.append((widget, name, key, size, gap))
+        self._draw_icon(widget, name, key, size, gap)
+        return widget
+
+    @staticmethod
+    def _draw_icon(widget, name, key, size, gap):
+        if isinstance(widget, QLabel):
+            widget.setPixmap(icons.pixmap(name, theme.c(key), size))
+        else:
+            widget.setIcon(icons.icon(name, theme.c(key), size, gap))
 
     def set_theme(self, mode):
         """Light, dark or the same as Windows. Everything on screen changes at once; nothing else does."""
@@ -838,8 +963,13 @@ class MainWindow(QMainWindow):
         else:
             theme.use(self.settings.theme)
         self.setStyleSheet(stylesheet())
-        for widget, style in self._tinted:
-            widget.setStyleSheet(style())
+        for args in self._icons:
+            self._draw_icon(*args)
+        for lab in self.findChildren(QLabel):
+            if "<a " in lab.text():         # a link takes its colour when its text is set
+                text = lab.text()
+                lab.setText("")
+                lab.setText(text)
         for table in self.findChildren(QTableWidget):
             for r in range(table.rowCount()):
                 for col in range(table.columnCount()):
@@ -921,17 +1051,17 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentIndex(i)
         if i < 4:
             self.stage = i
-            for n, lab in enumerate(self.steps):
-                lab.setObjectName("stepOn" if n == i else ("stepDone" if n < i else "stepOff"))
-                lab.style().unpolish(lab)
-                lab.style().polish(lab)
-                self.step_checks[n].setVisible(n < i)
+            for n, check in enumerate(self.step_checks):
+                check.setVisible(n < i)
+        for n, step in enumerate(self.step_rows):
+            step.set_state("done" if n < self.stage else "off" if n > self.stage else "here" if i == 4 else "on")
+        self.settings_btn.setChecked(i == 4)        # the menu shows where you are, side page or step
         if i == 3:
             self.refresh_review()
         if i == 4:
             self._refresh_settings_page()
-        for n, lab in enumerate(self.steps):
-            lab.setCursor(Qt.PointingHandCursor if i >= 4 and n == self.stage else Qt.ArrowCursor)
+        for n, step in enumerate(self.step_rows):
+            step.setCursor(Qt.PointingHandCursor if i >= 4 and n == self.stage else Qt.ArrowCursor)
 
     def _step_clicked(self, n):
         if n == self.stage and self.stack.currentIndex() >= 4:
@@ -941,8 +1071,8 @@ class MainWindow(QMainWindow):
         p = QWidget()
         p.setObjectName("page")
         v = QVBoxLayout(p)
-        v.setContentsMargins(24, 20, 24, 20)
-        v.setSpacing(10)
+        v.setContentsMargins(28, 22, 28, 22)
+        v.setSpacing(12)
         t = self.live(QLabel(), title)
         t.setObjectName("title")
         v.addWidget(t)
@@ -981,7 +1111,7 @@ class MainWindow(QMainWindow):
                                  N_("State")], 6, ticks=True, wide=2, pills=6, right=(3, 4, 5))
         self.scan_table.itemChanged.connect(self._selection_changed)
         self.scan_table.cellClicked.connect(self._scan_cell_clicked)
-        v.addWidget(self.scan_table, 1)
+        v.addWidget(in_card(self.scan_table), 1)
         self.scan_note = QLabel("")
         self.scan_note.setWordWrap(True)
         v.addWidget(self.scan_note)
@@ -1188,6 +1318,7 @@ class MainWindow(QMainWindow):
     def _selection_changed(self, *_):
         self.to_estimate.setEnabled(self.can_estimate())
         self.skip_test.setEnabled(self.can_estimate() and not self.busy)
+        set_role(self.pick_btn, "" if self.can_estimate() else "primary")       # one obvious button at a time
         self.estimate = None
         self._reset_estimate_view()
 
@@ -1211,6 +1342,7 @@ class MainWindow(QMainWindow):
         card = QFrame()
         card.setObjectName("card")
         cv = QVBoxLayout(card)
+        cv.setContentsMargins(18, 14, 18, 14)
         self.est_big = QLabel()
         self.est_big.setObjectName("big")
         self.est_detail = QLabel()
@@ -1220,7 +1352,7 @@ class MainWindow(QMainWindow):
         v.addWidget(card)
         self.est_table = table([N_("Sample from"), N_("Folder"), N_("At"), N_("Original"), "H.265", N_("VMAF average"),
                                 N_("VMAF worst 1%"), N_("Meets the quality target?")], 1, right=(2, 3, 4, 5, 6))
-        v.addWidget(self.est_table, 1)
+        v.addWidget(in_card(self.est_table), 1)
         self.est_target_note = QLabel("")
         self.est_target_note.setObjectName("hint")
         self.est_target_note.setWordWrap(True)
@@ -1245,6 +1377,7 @@ class MainWindow(QMainWindow):
         self.live(self.est_big, N_("Not measured yet"))
         self.live(self.est_detail, N_("Click \"Run the test encodes\" to measure how much space you would save."))
         self.est_table.setRowCount(0)
+        set_role(self.est_btn, "primary")
         self.to_convert.setEnabled(False)
 
     def start_estimate(self):
@@ -1317,6 +1450,7 @@ class MainWindow(QMainWindow):
         self.est_table.setSortingEnabled(True)
         fit_columns(self.est_table)
         self.to_convert.setEnabled(True)
+        set_role(self.est_btn, "")
         n = len(self.selected_files())
         self.live(self.conv_info, lambda: " ".join((
             ntr("{n} video, {size}.", "{n} videos, {size}.", n).format(n=n, size=human_size(est.total_source_bytes)),
@@ -1328,14 +1462,12 @@ class MainWindow(QMainWindow):
         card = QFrame()
         card.setObjectName("card")
         box = QVBoxLayout(card)
-        box.setContentsMargins(14, 10, 14, 12)
+        box.setContentsMargins(18, 14, 18, 14)
         box.setSpacing(2)
         head = self.live(QLabel(), title)
         head.setObjectName("statTitle")
-        head.setAlignment(Qt.AlignCenter)
         value = QLabel("–")
         value.setObjectName("statGood" if good else "statValue")
-        value.setAlignment(Qt.AlignCenter)
         box.addWidget(head)
         box.addWidget(value)
         return card, value
@@ -1348,6 +1480,7 @@ class MainWindow(QMainWindow):
         self.conv_info.setWordWrap(True)
         v.addWidget(self.conv_info)
         cards = QHBoxLayout()
+        cards.setSpacing(12)
         self.conv_cards = {}
         for title in CARDS:
             card, value = self._stat_card(title, title == "Space Saved")
@@ -1357,8 +1490,8 @@ class MainWindow(QMainWindow):
         progress = QFrame()
         progress.setObjectName("card")
         row = QHBoxLayout(progress)
-        row.setContentsMargins(14, 12, 14, 12)
-        row.setSpacing(16)
+        row.setContentsMargins(18, 14, 18, 14)
+        row.setSpacing(18)
         self.pause_btn = self._button(N_("Pause"))
         self.pause_btn.setMinimumWidth(110)
         self.pause_btn.setEnabled(False)
@@ -1370,7 +1503,6 @@ class MainWindow(QMainWindow):
         self.overall_lab.setObjectName("barLabel")
         bars.addWidget(self.overall_lab)
         self.overall_bar = QProgressBar()
-        self.overall_bar.setObjectName("barGreen")
         self.overall_bar.setRange(0, 1000)
         self.overall_bar.setTextVisible(False)
         bars.addWidget(self.overall_bar)
@@ -1379,26 +1511,24 @@ class MainWindow(QMainWindow):
         self.file_lab.setObjectName("barLabel")
         bars.addWidget(self.file_lab)
         self.file_bar = QProgressBar()
-        self.file_bar.setObjectName("barBlue")
+        self.file_bar.setObjectName("barFile")
         self.file_bar.setRange(0, 1000)
         self.file_bar.setTextVisible(False)
         bars.addWidget(self.file_bar)
         row.addLayout(bars, 1)
         v.addWidget(progress)
         tabs = QHBoxLayout()
-        tabs.setSpacing(4)
         self.conv_tabs = {}
         group = QButtonGroup(p)
         group.setExclusive(True)
         for key in TABS:
             b = QPushButton(tr(key))
-            b.setObjectName("tab")
             b.setCheckable(True)
             b.clicked.connect(self._apply_conv_filter)
             group.addButton(b)
-            tabs.addWidget(b)
             self.conv_tabs[key] = b
         self.conv_tabs["All"].setChecked(True)
+        tabs.addWidget(segments(self.conv_tabs.values(), self))
         tabs.addStretch(1)
         v.addLayout(tabs)
         self.conv_table = table([N_("File"), N_("Folder"), N_("State"), N_("Before"), N_("After"), N_("% Saved"),
@@ -1406,7 +1536,7 @@ class MainWindow(QMainWindow):
                                 pills=2, right=(3, 4, 5, 6, 7))
         self.conv_table.horizontalHeader().sortIndicatorChanged.connect(
             lambda *_: QTimer.singleShot(0, self._apply_conv_filter))
-        v.addWidget(self.conv_table, 1)
+        v.addWidget(in_card(self.conv_table), 1)
         row = QHBoxLayout()
         back = self._button(N_("←  Back"))
         back.clicked.connect(lambda: self.go(1))
@@ -1685,8 +1815,9 @@ class MainWindow(QMainWindow):
                              "to the Recycle Bin. This step is optional. Click a column title to sort."))
         self.savings_lab = QLabel("")
         self.savings_lab.setObjectName("big")
-        v.addWidget(self.savings_lab)
+        self.savings_lab.setWordWrap(True)      # some languages need two lines
         row = QHBoxLayout()
+        row.addWidget(self.savings_lab, 1)
         self.select_all_btn = QPushButton(tr("Select All"))
         self.select_all_btn.clicked.connect(self.toggle_select_all)
         row.addWidget(self.select_all_btn)
@@ -1695,18 +1826,17 @@ class MainWindow(QMainWindow):
                   "setToolTip")
         self.select_rec_btn.clicked.connect(self.toggle_select_recommended)
         row.addWidget(self.select_rec_btn)
-        row.addStretch(1)
         v.addLayout(row)
+        self.review = table([N_("Delete?"), N_("Original"), N_("Folder"), N_("Before"), N_("After"), N_("% Saved"),
+                             N_("VMAF average"), N_("Worst 1%"), N_("Result"), N_("Encoding")], 8, ticks=True, wide=2,
+                            pills=8, right=(3, 4, 5, 6, 7))
+        self.review.cellClicked.connect(self._cell_clicked)
+        v.addWidget(in_card(self.review), 1)
         self.tick_hint = self.live(QLabel(), N_("Tip: Ctrl+click a row to tick it, Shift+click to tick a range, "
                                                 "Ctrl+A to tick all. Right-click a row to open its folder."))
         self.tick_hint.setObjectName("hint")
         self.tick_hint.setWordWrap(True)
         v.addWidget(self.tick_hint)
-        self.review = table([N_("Delete?"), N_("Original"), N_("Folder"), N_("Before"), N_("After"), N_("% Saved"),
-                             N_("VMAF average"), N_("Worst 1%"), N_("Result"), N_("Encoding")], 8, ticks=True, wide=2,
-                            pills=8, right=(3, 4, 5, 6, 7))
-        self.review.cellClicked.connect(self._cell_clicked)
-        v.addWidget(self.review, 3)
         row = QHBoxLayout()
         self.play_btn = self._button(N_("▶  Play selected side by side"), "primary")
         self.play_btn.clicked.connect(self.play_selected)
@@ -1726,17 +1856,17 @@ class MainWindow(QMainWindow):
         self.action_bar.hide()
         v.addWidget(self.action_bar)
         self.problem_title = self.live(QLabel(), N_("Needs your attention"))
-        self.problem_title.setStyleSheet("font-weight:600;")
+        self.problem_title.setObjectName("strong")
         v.addWidget(self.problem_title)
         self.problems = QTextBrowser()
-        self.problems.setMaximumHeight(120)
+        self.problems.setMaximumHeight(84)
         v.addWidget(self.problems)
         row = QHBoxLayout()
         back = self._button(N_("←  Back"))
         back.clicked.connect(lambda: self.go(2))
         row.addWidget(back)
         row.addStretch(1)
-        self.start_over_btn = self._button(N_("Start Over"), "next")
+        self.start_over_btn = self._button(N_("Start Over"))
         self.live(self.start_over_btn, N_("Forget these files and go back to step 1. Your videos and reports aren't touched."),
                   "setToolTip")
         self.start_over_btn.clicked.connect(self.start_over)
@@ -1778,6 +1908,8 @@ class MainWindow(QMainWindow):
                   else tr("Needs your attention: nothing"))
         self.live(self.problems, lambda: "\n\n".join(f"{Path(r.source).name}\n  {reason(r.reason)}" for r in bad)
                   or (tr("Every conversion passed.") if shown else tr("Nothing converted yet.")), "setPlainText")
+        for w in (self.problem_title, self.problems):       # with nothing to report, the list gets the room
+            w.setVisible(bool(bad))
         self._tick_changed()
         n = len(trash.renamable(self.db_path))
         self.rename_btn.setEnabled(bool(n))
@@ -2002,28 +2134,29 @@ class MainWindow(QMainWindow):
         p = QWidget()
         p.setObjectName("page")
         page = QVBoxLayout(p)
-        page.setContentsMargins(24, 20, 24, 20)
-        page.setSpacing(10)
+        page.setContentsMargins(28, 22, 28, 22)
+        page.setSpacing(12)
         columns = QHBoxLayout()
         columns.setSpacing(24)
         page.addLayout(columns, 1)
         left = QVBoxLayout()
         left.setSpacing(10)
-        columns.addLayout(left, 3)
+        columns.addLayout(left, 7)
         right = QVBoxLayout()
         right.setSpacing(10)
-        columns.addLayout(right, 2)
+        columns.addLayout(right, 4)
         t = self.live(QLabel(), N_("Settings"))
         t.setObjectName("title")
         left.addWidget(t)
         self.settings_intro = self.live(QLabel(), N_("The default settings suit most people, so you can leave this page "
                                                      "alone. Change something only if you have a reason."))
+        self.settings_intro.setObjectName("hint")
         self.settings_intro.setWordWrap(True)
         left.addWidget(self.settings_intro)
         holder = QWidget()
         holder.setObjectName("page")
         inner = QVBoxLayout(holder)
-        inner.setContentsMargins(0, 0, 0, 0)
+        inner.setContentsMargins(0, 0, 4, 0)
         inner.setSpacing(10)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -2032,13 +2165,14 @@ class MainWindow(QMainWindow):
         card = QFrame()
         card.setObjectName("card")
         grid = QGridLayout(card)
-        grid.setContentsMargins(16, 14, 16, 14)
+        grid.setContentsMargins(20, 18, 20, 18)
+        grid.setHorizontalSpacing(16)
         grid.setVerticalSpacing(10)
         grid.setColumnStretch(1, 1)
 
         def add_combo(row, title, items, translate=True):
             label = self.live(QLabel(), title)
-            label.setStyleSheet("font-weight:600; background:transparent; border:none;")
+            label.setObjectName("strong")
             box = QComboBox()
             box.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             box.setMinimumContentsLength(24)
@@ -2054,7 +2188,6 @@ class MainWindow(QMainWindow):
             note = QLabel("")
             note.setObjectName("hint")
             note.setWordWrap(True)
-            note.setStyleSheet("background:transparent; border:none;")
             note.hide()
             grid.addWidget(note, row, 1)
             return note
@@ -2109,14 +2242,15 @@ class MainWindow(QMainWindow):
         card = QFrame()
         card.setObjectName("card")
         grid = QGridLayout(card)
-        grid.setContentsMargins(16, 14, 16, 14)
+        grid.setContentsMargins(20, 18, 20, 18)
+        grid.setHorizontalSpacing(16)
         grid.setVerticalSpacing(10)
         grid.setColumnStretch(2, 1)
-        plain = "background:transparent; border:none;"
 
         def label(text, bold=False):
             lab = self.live(QLabel(), text)
-            lab.setStyleSheet(plain + ("font-weight:600;" if bold else ""))
+            if bold:
+                lab.setObjectName("strong")
             return lab
 
         def number():
@@ -2124,7 +2258,8 @@ class MainWindow(QMainWindow):
             box.setRange(0, 100)
             box.setDecimals(1)
             box.setSingleStep(0.5)
-            box.setMinimumWidth(90)
+            box.setMinimumWidth(96)
+            box.lineEdit().setTextMargins(8, 0, 0, 0)
             box.setLocale(qt_locale())
             return box
 
@@ -2132,7 +2267,6 @@ class MainWindow(QMainWindow):
             lab = self.live(QLabel(), text)
             lab.setObjectName("hint")
             lab.setWordWrap(True)
-            lab.setStyleSheet(plain)
             return lab
 
         grid.addWidget(label(N_("Advanced"), True), 0, 0)
@@ -2141,7 +2275,6 @@ class MainWindow(QMainWindow):
             + f" <a href='{config.ADVANCED_DOCS_URL}'>{tr('Read what each one does')}</a><br>({config.DOCS_URL})")
         self.advanced_note.setWordWrap(True)
         self.advanced_note.setObjectName("hint")
-        self.advanced_note.setStyleSheet(plain)
         self.advanced_note.setOpenExternalLinks(True)
         grid.addWidget(self.advanced_note, 0, 1, 1, 2)
         self.advanced_box = self.live(QCheckBox(), N_("I've read this and understand what I'm doing"))
@@ -2332,13 +2465,14 @@ class MainWindow(QMainWindow):
         p.setObjectName("page")
         v = QVBoxLayout(p)
         v.setContentsMargins(60, 30, 60, 30)
+        v.setSpacing(12)
         v.addStretch(1)
         title = self.live(QLabel(), lambda: tr("Welcome to {app}").format(app=config.APP_NAME))
-        title.setStyleSheet("font-size:30pt; font-weight:700;")
+        title.setObjectName("hero")
         title.setAlignment(Qt.AlignCenter)
         v.addWidget(title)
         head = self.live(QLabel(), N_("Shrink your videos, keep the quality."))
-        head.setObjectName("big")
+        head.setObjectName("lead")
         head.setAlignment(Qt.AlignCenter)
         v.addWidget(head)
         v.addSpacing(18)
@@ -2346,19 +2480,17 @@ class MainWindow(QMainWindow):
             card = QFrame()
             card.setObjectName("card")
             row = QHBoxLayout(card)
-            row.setContentsMargins(18, 14, 18, 14)
-            row.setSpacing(16)
-            icon = QLabel(mark)
-            icon.setStyleSheet("font-family:'Segoe UI Emoji'; font-size:24pt; background:transparent; border:none;")
-            row.addWidget(icon)
-            lab = self.live(QLabel(), lambda name=name, text=text: f"<b>{tr(name)}:</b> {tr(text)}")
+            row.setContentsMargins(22, 18, 22, 18)
+            row.setSpacing(20)
+            row.addWidget(self._icon(QLabel(), mark, size=34))
+            lab = self.live(QLabel(), lambda name=name, text=text: f"<b>{tr(name)}</b><br>{tr(text)}")
             lab.setWordWrap(True)
-            lab.setStyleSheet("font-size:12pt; background:transparent; border:none;")
             row.addWidget(lab, 1)
             v.addWidget(card)
         v.addSpacing(22)
         self.welcome_choose = self._button(N_("Choose folder…"), "primary")
-        self.welcome_choose.setStyleSheet("font-size:13pt; padding:12px 40px;")
+        self.welcome_choose.setProperty("big", True)
+        self.welcome_choose.setMinimumWidth(260)
         self.welcome_choose.clicked.connect(self._welcome_choose)
         row = QHBoxLayout()
         row.addStretch(1)
@@ -2411,32 +2543,27 @@ class MainWindow(QMainWindow):
         self.about_box = box = QWidget()
         box.setObjectName("page")
         inner = QVBoxLayout(box)
-        inner.setContentsMargins(0, 0, 0, 0)
+        inner.setContentsMargins(0, 0, 4, 0)
         inner.setSpacing(10)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         scroll.setWidget(box)
         v.addWidget(scroll, 1)
-        plain = "background:transparent; border:none;"
-
         def text(words, hint=False, bold=False):
             lab = self.live(QLabel(), words)
             lab.setWordWrap(True)
             lab.setTextFormat(Qt.RichText)
-            lab.setStyleSheet(plain + ("font-weight:600;" if bold else ""))
-            if hint:
-                lab.setObjectName("hint")
+            if hint or bold:
+                lab.setObjectName("hint" if hint else "strong")
             lab.linkActivated.connect(self._about_link)
             return lab
 
         def card(green=False):
             c = QFrame()
-            c.setObjectName("card")
-            if green:
-                self._tint(c, lambda: f"#card {{ background:{theme.c('note_bg')}; border:1px solid {theme.c('note_border')}; }}")
+            c.setObjectName("note" if green else "card")
             lay = QVBoxLayout(c)
-            lay.setContentsMargins(16, 12, 16, 12)
+            lay.setContentsMargins(18, 14, 18, 14)
             lay.setSpacing(8)
             inner.addWidget(c)
             return lay
@@ -2444,9 +2571,7 @@ class MainWindow(QMainWindow):
         def line(lay, mark, words, *extra):
             row = QHBoxLayout()
             row.setSpacing(10)
-            icon = QLabel(mark)
-            icon.setStyleSheet(plain + "font-family:'Segoe UI Emoji'; font-size:13pt;")
-            icon.setFixedWidth(26)
+            icon = self._icon(QLabel(), mark, "good" if mark == "info" else "accent")
             row.addWidget(icon, 0, Qt.AlignTop)
             row.addWidget(words, 1)
             for w in extra:
@@ -2454,9 +2579,12 @@ class MainWindow(QMainWindow):
             lay.addLayout(row)
 
         def small_button(mark, tip, fn):
-            b = QPushButton(mark)
+            b = QPushButton()
+            if mark:
+                self._icon(b, mark, size=16)
+                self.live(b, tip, "setAccessibleName")
             self.live(b, tip, "setToolTip")
-            b.setStyleSheet("padding:2px 8px;")
+            b.setObjectName("small")
             b.clicked.connect(fn)
             return b
 
@@ -2471,27 +2599,27 @@ class MainWindow(QMainWindow):
             "original with VMAF and warns you about any below the quality target. Your originals are only read during "
             "conversion, and nothing is sent anywhere.").format(app=config.APP_NAME), hint=True))
         lay = card()
-        self.docs_open = small_button("↗", N_("Open in your browser"), lambda: self._about_link(config.DOCS_URL))
-        self.docs_copy = small_button("⧉", N_("Copy the link"), self.copy_docs_link)
-        line(lay, "📄", text(lambda: f"<b>{tr('Documentation:')}</b> <a href='{config.DOCS_URL}'>{site}</a>"),
+        self.docs_open = small_button("open", N_("Open in your browser"), lambda: self._about_link(config.DOCS_URL))
+        self.docs_copy = small_button("copy", N_("Copy the link"), self.copy_docs_link)
+        line(lay, "document", text(lambda: f"<b>{tr('Documentation:')}</b> <a href='{config.DOCS_URL}'>{site}</a>"),
              self.docs_open, self.docs_copy)
         lay = card()
-        line(lay, "🔗", text(lambda: f"<b>{tr('Project:')}</b> <a href='{config.PROJECT_URL}'>{repo}</a>"))
+        line(lay, "code", text(lambda: f"<b>{tr('Project:')}</b> <a href='{config.PROJECT_URL}'>{repo}</a>"))
         self.coffee = small_button("", N_("Open in your browser"), lambda: self._about_link(config.KOFI_URL))
         self.live(self.coffee, N_("Buy me a coffee"))
-        line(lay, "☕", text(lambda: html.escape(tr("Like {app}? You can support it with a coffee on Ko-fi.").format(
+        line(lay, "coffee", text(lambda: html.escape(tr("Like {app}? You can support it with a coffee on Ko-fi.").format(
             app=config.APP_NAME)), hint=True), self.coffee)
-        line(lay, "📁", text(lambda: f"<b>{tr('Reports:')}</b> <a href='{folder_url}'>{folder_text}</a><br>" + html.escape(tr(
+        line(lay, "folder", text(lambda: f"<b>{tr('Reports:')}</b> <a href='{folder_url}'>{folder_text}</a><br>" + html.escape(tr(
             "Each batch leaves a CSV report here. They're only for your information. Once a batch is finished and you "
             "exit or click Start Over, the app forgets those files."))))
         lay = card()
-        line(lay, "⚖️", text(lambda: f"<b>{tr('Licence:')}</b> " + html.escape(tr(
+        line(lay, "licence", text(lambda: f"<b>{tr('Licence:')}</b> " + html.escape(tr(
             "GPL-3.0. It comes with no warranty, so keep a backup of footage you can't replace."))))
-        line(lay, "🧩", text(lambda: f"<b>{tr('Built with:')}</b> " + html.escape(tr(
+        line(lay, "parts", text(lambda: f"<b>{tr('Built with:')}</b> " + html.escape(tr(
             "FFmpeg, x265, SVT-AV1, VMAF, mpv and Qt. Their licences and source code links are in THIRD_PARTY_NOTICES.md "
             "in the install folder and on the project page."))))
         lay = card(green=True)
-        line(lay, "ⓘ", text(lambda: "<b>" + html.escape(tr('What does "no quality loss" mean?')) + "</b>"))
+        line(lay, "info", text(lambda: "<b>" + html.escape(tr('What does "no quality loss" mean?')) + "</b>"))
         lay.addWidget(text(lambda: "".join(f"<p>{html.escape(part, quote=False)}</p>"
                                            for part in tr(config.QUALITY_EXPLANATION).split("\n\n"))))
         inner.addStretch(1)

@@ -1,45 +1,49 @@
 """The app's two looks, light and dark, and which one to show.
 
 Every colour the app draws comes from here, so switching the look changes all of them at once.
-"Auto" follows Windows: Settings > Personalisation > Colours > Choose your app mode."""
+"Auto" follows Windows: Settings > Personalisation > Colours > Choose your app mode.
+
+These are the values of the ORB design: warm neutrals, and one meaning per colour. Orange is what you
+can click or where you are, green is good, red is an alert, yellow asks for attention."""
 
 MODES = ("auto", "light", "dark")
 
+# The menu is dark in both looks.
+_MENU = {"rail": "#1d1d1b", "rail_text": "#e8e6df", "rail_muted": "#a3a198", "rail_hover": "rgba(255, 255, 255, 20)",
+         "rail_on": "#c2570a", "rail_check": "#62d08d", "on_primary": "#ffffff"}
+
 LIGHT = {
-    "text": "#1f2933", "page": "#f7f8fa", "surface": "#ffffff", "table": "#ffffff", "header": "#ffffff", "border": "#e3e7ec", "control_border": "#cdd4db",
-    "row_line": "#f0f2f5", "hover": "#eef1f4", "row_hover": "#f6f8fa", "hint": "#52606d", "stat_title": "#3e4c59",
-    "big": "#0b6e4f", "good": "#0b7a55",
-    "primary": "#0b6e4f", "primary_hover": "#095c42", "primary_off": "#b6c9c2", "on_primary": "#ffffff",
-    "next": "#16202b", "next_hover": "#2c3a48", "next_off": "#b8c0c8",
-    "danger": "#b42318", "danger_off": "#e0bdb9",
-    "disabled_bg": "#f0f1f3", "disabled_text": "#a0a8b0",
-    "selected": "#bfe3d4", "selected_text": "#1f2933", "view_on": "#dcefe7",
-    "box_border": "#52606d", "box_bg": "#ffffff", "box_on": "#0b6e4f",
-    "bar": "#2fa37c", "green_track": "#dcefe7", "green_bar": "#0f9d6f", "blue_track": "#e1ebfa", "blue_bar": "#4a90e2",
-    "note_bg": "#eaf6f0", "note_border": "#b9dfcc",
-    "amber": "#b45309", "muted": "#7b8794", "placeholder": "#7b8794",
-    "rail": "#16202b",
-    "pill_warn": ("#fdecc8", "#92400e"), "pill_good": ("#d7f0e4", "#0b6e4f"), "pill_busy": ("#dbeafe", "#1d4ed8"),
-    "pill_bad": ("#fde2df", "#b42318"), "pill_other": ("#e8ebef", "#4b5563"),
+    **_MENU,
+    "text": "#1d1d1b", "hint": "#63635e", "page": "#f6f5f1", "surface": "#ffffff", "line": "#e7e6e2",
+    "fill": "rgba(120, 114, 94, 33)", "fill_hover": "rgba(120, 114, 94, 56)", "field": "#f0efeb", "segment": "#ffffff",
+    "accent": "#a84a06", "primary": "#c2570a", "primary_hover": "#a84a06", "focus": "#ea7a17",
+    "good": "#1a7045", "danger": "#c62f26", "danger_hover": "#a9271f",
+    "disabled_text": "#a19e94", "row_hover": "#faf9f5", "selected": "#fdf1e4", "selected_text": "#1d1d1b",
+    "menu": "#ffffff", "scroll": "#cfccc2", "scroll_hover": "#a9a69b",
+    "box_border": "#8d8a80", "box_bg": "#ffffff", "box_on": "#c2570a",
+    "track": "#eceae2", "bar_all": "#ea7a17", "bar_file": "#2a78d6",
+    "note_bg": "#e1f3e7",
+    "amber": "#6b5a12", "muted": "#63635e",
+    "img_down": "down-light.svg", "img_up": "up-light.svg",
+    "pill_warn": ("#f7edca", "#6b5a12"), "pill_good": ("#e1f3e7", "#1a7045"), "pill_busy": ("#e1edfb", "#1b4f8a"),
+    "pill_bad": ("#fdecea", "#b4231c"), "pill_other": ("#eeede8", "#44443f"),
 }
 
-# From the owner's mockup: zinc greys, off-white text, emerald for what's good.
 DARK = {
-    "text": "#f4f4f5", "page": "#18181b", "surface": "#27272a", "table": "#18181b", "header": "#27272a", "border": "#3f3f46", "control_border": "#3f3f46",
-    "row_line": "#27272a", "hover": "#3f3f46", "row_hover": "#27272a", "hint": "#a1a1aa", "stat_title": "#a1a1aa",
-    "big": "#34d399", "good": "#34d399",
-    "primary": "#059669", "primary_hover": "#047857", "primary_off": "#27272a", "on_primary": "#ffffff",
-    "next": "#3f3f46", "next_hover": "#52525b", "next_off": "#27272a",
-    "danger": "#dc2626", "danger_off": "#27272a",
-    "disabled_bg": "#18181b", "disabled_text": "#52525b",
-    "selected": "#064e3b", "selected_text": "#f4f4f5", "view_on": "#064e3b",
-    "box_border": "#52525b", "box_bg": "#18181b", "box_on": "#059669",
-    "bar": "#10b981", "green_track": "#064e3b", "green_bar": "#10b981", "blue_track": "#1e3a5f", "blue_bar": "#60a5fa",
-    "note_bg": "#052e22", "note_border": "#065f46",
-    "amber": "#fbbf24", "muted": "#71717a", "placeholder": "#71717a",
-    "rail": "#1a2332",
-    "pill_warn": ("#451a03", "#fbbf24"), "pill_good": ("#064e3b", "#6ee7b7"), "pill_busy": ("#1e3a8a", "#93c5fd"),
-    "pill_bad": ("#450a0a", "#fca5a5"), "pill_other": ("#3f3f46", "#d4d4d8"),
+    **_MENU,
+    "text": "#f5f3ec", "hint": "#aaa79d", "page": "#121211", "surface": "#222220", "line": "#363632",
+    "fill": "rgba(240, 236, 222, 26)", "fill_hover": "rgba(240, 236, 222, 43)", "field": "#32322f", "segment": "#5b5a54",
+    "accent": "#ffa14d", "primary": "#b9520a", "primary_hover": "#c9600f", "focus": "#f08a2c",
+    "good": "#62d08d", "danger": "#c8372d", "danger_hover": "#d9463b",
+    "disabled_text": "#6f6d66", "row_hover": "#2a2a27", "selected": "#3a2a1a", "selected_text": "#f5f3ec",
+    "menu": "#2c2c29", "scroll": "#4a4943", "scroll_hover": "#6a6860",
+    "box_border": "#8d8a80", "box_bg": "#222220", "box_on": "#b9520a",
+    "track": "#3d3c37", "bar_all": "#f08a2c", "bar_file": "#3987e5",
+    "note_bg": "#1b3826",
+    "amber": "#f0d272", "muted": "#aaa79d",
+    "img_down": "down-dark.svg", "img_up": "up-dark.svg",
+    "pill_warn": ("#3d3414", "#f0d272"), "pill_good": ("#1b3826", "#62d08d"), "pill_busy": ("#1a3350", "#9cc8fa"),
+    "pill_bad": ("#42201d", "#ff7a70"), "pill_other": ("#383733", "#d6d3c9"),
 }
 
 _current = dict(LIGHT)

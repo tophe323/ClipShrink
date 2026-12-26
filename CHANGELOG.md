@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11 - 2026-12-26
+
+### Changed
+- **A new look, light and dark.** Warm, calm pages with white cards, and one meaning per colour: orange is what you can click or where you are, green is good, red is an alert, yellow asks for attention. The menu on the left is dark in both looks.
+- **One obvious button at a time.** The filled orange button is the next thing to do. Once you've chosen a folder, that's "Next: see the savings". Once the savings are measured, it's "Start converting".
+- **The menu shows where you are**, Settings included, with an icon for each step.
+- **Compare and clean up has more room for the list.** The space you can save and the Select buttons share one line, and "Needs your attention" only appears when something does.
+- **Easier to read:** taller rows, larger tick boxes, a clear strip for All, Completed, Active and Waiting, and matching icons instead of emoji.
+
+### Fixed
+- Ticked boxes in Settings now show a tick instead of a plain coloured square.
+- Drop-down lists, number fields and scroll bars no longer look like an older Windows.
+- The side by side player no longer gives up when a busy PC is slow to open the conversion.
+
 ## 1.10 - 2026-12-07
 
 ### Added

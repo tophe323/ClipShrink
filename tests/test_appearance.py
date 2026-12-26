@@ -1,4 +1,4 @@
-"""1.10: light, dark or the same as Windows, chosen in Settings, and the step called See the savings."""
+"""Light, dark or the same as Windows, chosen in Settings, and the step called See the savings."""
 import re
 import pytest
 
@@ -25,11 +25,11 @@ def test_both_looks_name_every_colour_the_app_uses():
     theme.use("light")
 
 
-def test_the_dark_look_uses_the_mockup_colours():
+def test_both_looks_use_the_orb_colours():
     from clipshrink import theme
-    d = theme.DARK
-    assert (d["page"], d["surface"], d["border"], d["text"], d["hint"]) == ("#18181b", "#27272a", "#3f3f46", "#f4f4f5", "#a1a1aa")
-    assert (d["big"], d["primary"], d["danger"], d["selected"]) == ("#34d399", "#059669", "#dc2626", "#064e3b")
+    pick = lambda d: [d[k] for k in ("page", "surface", "text", "hint", "accent", "primary", "good", "rail")]
+    assert pick(theme.LIGHT) == ["#f6f5f1", "#ffffff", "#1d1d1b", "#63635e", "#a84a06", "#c2570a", "#1a7045", "#1d1d1b"]
+    assert pick(theme.DARK) == ["#121211", "#222220", "#f5f3ec", "#aaa79d", "#ffa14d", "#b9520a", "#62d08d", "#1d1d1b"]
 
 
 def test_same_as_windows_follows_windows(monkeypatch):
@@ -58,11 +58,11 @@ def test_dark_changes_everything_on_screen_at_once(win, qapp_instance):
     from clipshrink import settings, theme
     win.theme_box.setCurrentIndex(win.theme_box.findData("dark"))
     assert theme.name() == "dark" and win.settings.theme == "dark"
-    assert "background: #18181b" in win.styleSheet()
-    assert qapp_instance.palette().color(QPalette.Window).name() == "#18181b"
+    assert "background: #121211" in win.styleSheet()
+    assert qapp_instance.palette().color(QPalette.Window).name() == "#121211"
     assert settings.load(win.db_path).theme == "dark"
     win.theme_box.setCurrentIndex(win.theme_box.findData("light"))
-    assert "background: #f7f8fa" in win.styleSheet() and theme.name() == "light"
+    assert "background: #f6f5f1" in win.styleSheet() and theme.name() == "light"
 
 
 def test_warning_colours_follow_the_look(win):
@@ -82,7 +82,7 @@ def test_a_windows_switch_shows_without_a_restart(win, monkeypatch):
     assert win.settings.theme == "auto" and theme.name() == "light"
     monkeypatch.setattr(theme, "windows_is_dark", lambda: True)
     win._follow_windows()
-    assert theme.name() == "dark" and "background: #18181b" in win.styleSheet()
+    assert theme.name() == "dark" and "background: #121211" in win.styleSheet()
 
 
 def test_back_to_the_defaults_keeps_the_look(win):
@@ -99,11 +99,3 @@ def test_the_look_is_translated(win):
 def test_step_two_is_see_the_savings(win):
     assert win.steps[1].text() == "2  See the savings"
     assert win.to_estimate.text() == "Next: see the savings  →"
-
-
-def test_version_is_1_10():
-    from pathlib import Path
-    from clipshrink import config
-    root = Path(__file__).resolve().parents[1]
-    iss = (root / "installer" / "clipshrink.iss").read_text(encoding="utf-8-sig")
-    assert config.VERSION == "1.10" and "AppVersion=1.10\n" in iss

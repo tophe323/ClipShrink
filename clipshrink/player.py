@@ -109,7 +109,11 @@ class SideBySidePlayer:
             if time.time() > end or self.proc.poll() is not None:
                 raise PlayerError("the video player could not open these files")
             time.sleep(0.05)
+        # On a busy PC the original's length is known a moment before the conversion's tracks are listed.
         track_list = self._get("track-list") or []
+        while not any(t.get("type") == "video" and t.get("external") for t in track_list) and time.time() < end:
+            time.sleep(0.05)
+            track_list = self._get("track-list") or []
         # The conversion's sound, so playing it shows the new file's sound is fine too.
         self.audio = self.pick_audio(track_list)
         self._cmd("set_property", "aid", self.audio if self.audio is not None else "no")

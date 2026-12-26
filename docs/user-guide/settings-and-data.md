@@ -20,7 +20,7 @@ The reports you get after that are written in the same language. The translation
 | --- | --- |
 | Same as Windows | The default. ClipShrink is dark when Windows asks apps to be dark (Settings > Personalisation > Colours > Choose your app mode), and light otherwise. If you change it in Windows, ClipShrink follows within a few seconds. |
 | Light | Always light. |
-| Dark | Always dark: dark grey pages, off-white text, and green for what's good. |
+| Dark | Always dark: near-black pages, off-white text, and the same colours for the same meanings. |
 
 The change shows at once, with no restart. **Back to the defaults** leaves it as it is.
 
